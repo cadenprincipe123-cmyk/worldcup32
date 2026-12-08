@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>World Cup 32 - Historical Pedigree Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #0f172a, #020617);
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-sport {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+        /* Game Canvas Container */
+        #canvas-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 16 / 10;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.1);
+            background: #15803d;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gold-glow {
+            box-shadow: 0 0 20px rgba(250, 204, 21, 0.4);
+        }
+        .btn-sport {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-sport:active {
+            transform: scale(0.95);
+        }
+        /* Virtual Joystick / Touch Controls */
+        .touch-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(4px);
+            touch-action: none;
+        }
+        .touch-btn:active, .touch-btn.active {
+            background: rgba(250, 204, 21, 0.5);
+            border-color: #facc15;
+            transform: scale(0.92);
+        }
+        @keyframes pulseGoal {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .goal-banner {
+            animation: pulseGoal 0.6s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="w-full py-3 px-4 md:px-8 border-b border-slate-800 bg-slate-950/80 flex justify-between items-center sticky top-0 z-40">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">
+                🏆
+            </div>
+            <div>
+                <h1 class="font-sport font-bold text-xl md:text-2xl tracking-wider uppercase text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500">
+                    World Cup 32
+                </h1>
+                <p class="text-[11px] text-slate-400 uppercase tracking-widest">Historical Pedigree Edition</p>
+            </div>
+        </div>
+        <div id="header-status" class="hidden sm:flex items-center gap-4 text-sm">
+            <span id="user-team-badge" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 font-semibold flex items-center gap-2">
+                Select Nation
+            </span>
+            <button onclick="resetTournamentPrompt()" class="text-xs text-slate-400 hover:text-rose-400 underline">
+                New Tournament
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow container mx-auto px-3 py-4 md:py-6 max-w-6xl flex flex-col justify-center">
+
+        <!-- VIEW 1: TEAM SELECTION -->
+        <section id="view-select" class="space-y-6">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="font-sport text-3xl md:text-4xl font-bold uppercase text-white">Choose Your Nation</h2>
+                <p class="text-slate-400 text-sm md:text-base">
+                    Ratings are weighted by <span class="text-amber-400 font-semibold">World Cup History</span>—titles, finals appearances, and all-time tournament dominance directly boost player speed, shot power, and AI intelligence!
+                </p>
+                <div class="flex flex-wrap justify-center gap-2 pt-2 text-xs">
+                    <span class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">⭐⭐⭐⭐⭐ Titans (92-97 OVR)</span>
+                    <span class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">⭐⭐⭐⭐ Contenders (85-91 OVR)</span>
+                    <span class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">⭐⭐⭐ Dark Horses (79-84 OVR)</span>
+                    <span class="px-2.5 py-1 rounded bg-slate-700/50 text-slate-300 border border-slate-600">⭐⭐ Underdogs (72-78 OVR)</span>
+                </div>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-between items-center max-w-4xl mx-auto">
+                <input type="text" id="team-search" placeholder="Search 32 countries..." 
+                    class="w-full sm:w-64 px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-400">
+                <div class="flex gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="filterTeams('ALL')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950">All (32)</button>
+                    <button onclick="filterTeams('TITAN')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Champions</button>
+                    <button onclick="filterTeams('CONTENDER')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Contenders</button>
+                    <button onclick="filterTeams('DARKHORSE')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Dark Horses</button>
+                    <button onclick="filterTeams('UNDERDOG')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Underdogs</button>
+                </div>
+            </div>
+
+            <!-- 32 Teams Grid -->
+            <div id="teams-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[60vh] overflow-y-auto pr-1">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: TOURNAMENT HUB (GROUPS & KNOCKOUTS) -->
+        <section id="view-hub" class="hidden space-y-6">
+            <!-- Top Action Banner -->
+            <div class="glass-panel rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 border-l-4 border-l-amber-400">
+                <div class="flex items-center gap-4">
+                    <div id="hub-user-flag" class="text-5xl">🇧🇷</div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="hub-stage-badge" class="px-2.5 py-0.5 rounded text-xs font-bold uppercase bg-amber-500 text-slate-950">Group Stage - Match 1</span>
+                            <span id="hub-user-ovr" class="text-xs text-amber-300 font-semibold">97 OVR</span>
+                        </div>
+                        <h2 id="hub-user-name" class="font-sport text-2xl md:text-3xl font-bold text-white">Brazil</h2>
+                        <p id="hub-user-history" class="text-xs text-slate-400">5x World Champions (1958, 1962, 1970, 1994, 2002)</p>
+                        <div id="hub-user-lineup" class="flex flex-wrap gap-1.5 pt-2"></div>
+                    </div>
+                </div>
+
+                <!-- Next Match Card -->
+                <div id="next-match-box" class="flex flex-col sm:flex-row items-center gap-4 bg-slate-900/90 p-3.5 rounded-xl border border-slate-700/80 w-full md:w-auto justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="text-center">
+                            <div id="nm-home-flag" class="text-2xl">🇧🇷</div>
+                            <div id="nm-home-code" class="text-xs font-bold">BRA</div>
+                        </div>
+                        <div class="text-xs font-sport text-slate-400 px-2">VS</div>
+                        <div class="text-center">
+                            <div id="nm-away-flag" class="text-2xl">🇷🇸</div>
+                            <div id="nm-away-code" class="text-xs font-bold">SRB</div>
+                        </div>
+                        <div class="ml-2 border-l border-slate-700 pl-3">
+                            <div class="text-[11px] text-slate-400">Opponent Rating</div>
+                            <div id="nm-opp-ovr" class="text-sm font-bold text-amber-400">81 OVR</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <button onclick="startUserMatch()" class="btn-sport flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-950">
+                            ⚽ Kick Off
+                        </button>
+                        <button onclick="simulateUserMatch()" title="Simulate Match" class="btn-sport px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-600">
+                            Sim
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Eliminated / Champion Banner (Hidden until needed) -->
+                <div id="tournament-end-box" class="hidden flex flex-col sm:flex-row items-center gap-3">
+                    <div id="end-message" class="text-center sm:text-right">
+                        <div class="font-sport text-xl font-bold text-amber-400">Tournament Complete!</div>
+                        <div class="text-xs text-slate-300">Thanks for playing World Cup 32</div>
+                    </div>
+                    <button onclick="resetTournament()" class="btn-sport px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+                        Play Again
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabs: Groups vs Knockout Bracket -->
+            <div class="flex gap-2 border-b border-slate-800 pb-2">
+                <button id="tab-groups" onclick="switchHubTab('groups')" class="px-4 py-2 rounded-lg font-sport font-bold text-sm bg-slate-800 text-amber-400 border border-amber-500/40">
+                    Group Stage (A - H)
+                </button>
+                <button id="tab-knockout" onclick="switchHubTab('knockout')" class="px-4 py-2 rounded-lg font-sport font-bold text-sm bg-slate-900 text-slate-400 hover:text-white">
+                    Knockout Bracket
+                </button>
+            </div>
+
+            <!-- Groups Container -->
+            <div id="hub-groups-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 8 Groups populated via JS -->
+            </div>
+
+            <!-- Knockout Bracket Container -->
+            <div id="hub-knockout-container" class="hidden overflow-x-auto pb-4">
+                <div class="min-w-[820px] grid grid-cols-4 gap-4 items-center" id="bracket-grid">
+                    <!-- Round of 16, Quarters, Semis, Final populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: LIVE SOCCER MATCH -->
+        <section id="view-match" class="hidden space-y-3">
+            <!-- Scoreboard HUD -->
+            <div class="glass-panel rounded-2xl p-3 flex items-center justify-between max-w-[900px] mx-auto border border-slate-700/80">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span id="hud-home-flag" class="text-2xl sm:text-3xl">🇧🇷</span>
+                    <div>
+                        <div id="hud-home-name" class="font-sport font-bold text-sm sm:text-lg leading-none">BRA</div>
+                        <div id="hud-home-ovr" class="text-[10px] text-amber-400">97 OVR</div>
+                    </div>
+                </div>
+
+                <!-- Score & Clock -->
+                <div class="flex items-center gap-3 sm:gap-5 bg-slate-950 px-4 py-1.5 rounded-xl border border-slate-800">
+                    <span id="hud-home-score" class="font-sport text-2xl sm:text-3xl font-black text-white">0</span>
+                    <div class="text-center">
+                        <div id="hud-clock" class="font-sport text-sm sm:text-base font-bold text-emerald-400">00'</div>
+                        <div id="hud-half" class="text-[9px] uppercase tracking-wider text-slate-400">1st Half</div>
+                    </div>
+                    <span id="hud-away-score" class="font-sport text-2xl sm:text-3xl font-black text-white">0</span>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 text-right">
+                    <div>
+                        <div id="hud-away-name" class="font-sport font-bold text-sm sm:text-lg leading-none">ARG</div>
+                        <div id="hud-away-ovr" class="text-[10px] text-amber-400">94 OVR</div>
+                    </div>
+                    <span id="hud-away-flag" class="text-2xl sm:text-3xl">🇦🇷</span>
+                </div>
+            </div>
+
+            <!-- Pitch Canvas -->
+            <div id="canvas-wrapper">
+                <canvas id="pitch-canvas"></canvas>
+
+                <!-- Goal / Halftime / Fulltime Overlay -->
+                <div id="match-overlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20">
+                    <div id="overlay-badge" class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-bold text-xs uppercase mb-2">World Cup Match</div>
+                    <h2 id="overlay-title" class="font-sport text-4xl sm:text-6xl font-black uppercase text-white tracking-wider mb-2 goal-banner">GOAL!</h2>
+                    <p id="overlay-subtitle" class="text-slate-300 text-sm sm:text-base max-w-md mb-6">Amazing finish into the bottom corner!</p>
+                    <button id="overlay-btn" onclick="handleOverlayAction()" class="hidden btn-sport px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold uppercase tracking-wider text-sm">
+                        Continue
+                    </button>
+                </div>
+
+                <!-- Penalty Shootout UI (Knockouts Draw) -->
+                <div id="penalty-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center z-30">
+                    <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold uppercase mb-2">Match Tie-Breaker</span>
+                    <h3 class="font-sport text-3xl font-bold text-white mb-1">PENALTY SHOOTOUT</h3>
+                    <p id="pen-status" class="text-sm text-amber-300 mb-4">Choose a corner to shoot!</p>
+                    
+                    <div class="flex gap-6 items-center mb-5 bg-slate-900 px-6 py-3 rounded-xl border border-slate-700">
+                        <div>
+                            <div id="pen-home-name" class="text-xs font-bold text-slate-400">YOU</div>
+                            <div id="pen-home-dots" class="flex gap-1.5 mt-1 text-lg">⚪⚪⚪⚪⚪</div>
+                        </div>
+                        <div class="font-sport text-2xl font-bold text-white" id="pen-score">0 - 0</div>
+                        <div>
+                            <div id="pen-away-name" class="text-xs font-bold text-slate-400">CPU</div>
+                            <div id="pen-away-dots" class="flex gap-1.5 mt-1 text-lg">⚪⚪⚪⚪⚪</div>
+                        </div>
+                    </div>
+
+                    <div id="pen-controls" class="grid grid-cols-3 gap-3 max-w-sm w-full">
+                        <button onclick="takePenalty('LEFT')" class="btn-sport py-3 px-4 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold border border-slate-600">↖ Left</button>
+                        <button onclick="takePenalty('CENTER')" class="btn-sport py-3 px-4 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold border border-slate-600">⬆ Center</button>
+                        <button onclick="takePenalty('RIGHT')" class="btn-sport py-3 px-4 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold border border-slate-600">↗ Right</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Bar (Desktop Hint + Mobile Touch Pad) -->
+            <div class="max-w-[900px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                <!-- Desktop Controls Legend -->
+                <div class="hidden md:flex items-center gap-4 text-xs text-slate-400 bg-slate-900/80 px-4 py-2 rounded-xl border border-slate-800">
+                    <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-slate-200">WASD</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-slate-200">Arrows</kbd> Move</span>
+                    <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-slate-200">HOLD SPACE</kbd> Power Shot / Tackle</span>
+                    <span><kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-slate-200">E</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-slate-200">SHIFT</kbd> Pass / Switch</span>
+                </div>
+
+                <!-- Mobile / Touch Controls -->
+                <div class="flex md:hidden w-full justify-between items-center px-2 py-1">
+                    <!-- D-Pad -->
+                    <div class="grid grid-cols-3 gap-1.5 w-36 h-36">
+                        <div></div>
+                        <button id="btn-up" class="touch-btn rounded-xl flex items-center justify-center text-xl">▲</button>
+                        <div></div>
+                        <button id="btn-left" class="touch-btn rounded-xl flex items-center justify-center text-xl">◀</button>
+                        <div class="rounded-xl bg-slate-900/40 border border-slate-800"></div>
+                        <button id="btn-right" class="touch-btn rounded-xl flex items-center justify-center text-xl">▶</button>
+                        <div></div>
+                        <button id="btn-down" class="touch-btn rounded-xl flex items-center justify-center text-xl">▼</button>
+                        <div></div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-3">
+                        <button id="btn-pass" class="touch-btn w-16 h-16 rounded-full flex flex-col items-center justify-center font-bold text-xs text-sky-300">
+                            <span>PASS</span>
+                            <span class="text-[9px] opacity-75">Switch</span>
+                        </button>
+                        <button id="btn-shoot" class="touch-btn w-20 h-20 rounded-full flex flex-col items-center justify-center font-extrabold text-sm text-amber-300 border-amber-400/50">
+                            <span>SHOOT</span>
+                            <span class="text-[9px] opacity-75">Tackle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleSound()" id="sound-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 border border-slate-700 hover:bg-slate-700">
+                        🔊 SFX: ON
+                    </button>
+                    <button onclick="forfeitMatchPrompt()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-xs text-rose-400 border border-slate-800 hover:bg-rose-950/40">
+                        Sim Rest
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal Dialog (Replaces alert/confirm) -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="glass-panel rounded-2xl p-6 max-w-sm w-full border border-slate-700 shadow-2xl text-center space-y-4">
+            <h3 id="modal-title" class="font-sport text-xl font-bold text-white">Confirm Action</h3>
+            <p id="modal-body" class="text-sm text-slate-300">Are you sure?</p>
+            <div class="flex gap-3 justify-center pt-2">
+                <button id="modal-cancel" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold">Cancel</button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. WORLD CUP HISTORICAL DATABASE (32 COUNTRIES)
+         * Ratings (OVR, ATT, MID, DEF) are weighted directly by World Cup History:
+         * - World Cup Titles (5x Brazil, 4x Germany/Italy, 3x Argentina, 2x France/Uruguay, 1x England/Spain)
+         * - Finals & Semi-Final Appearances (Netherlands, Croatia, Sweden, Hungary/Poland, Belgium, Portugal)
+         * - Consistent Knockout Pedigree & Continental Dominance
+         * ============================================================================
+         */
+        const COUNTRIES = [
+            // TIER 1: WORLD CHAMPIONS & HISTORICAL TITANS
+            { id: 'BRA', name: 'Brazil', flag: '🇧🇷', titles: 5, tier: 'TITAN', ovr: 97, att: 98, mid: 96, def: 95, primary: '#facc15', secondary: '#1d4ed8', history: '5x Champions (1958, 1962, 1970, 1994, 2002) • All-time wins leader',
+              roster: [ { role: 'GK', num: 1, name: 'Alisson' }, { role: 'DEF', num: 4, name: 'Marquinhos' }, { role: 'DEF', num: 3, name: 'Militão' }, { role: 'MID', num: 8, name: 'Guimarães' }, { role: 'FWD', num: 7, name: 'Vinícius Jr' } ] },
+            { id: 'ARG', name: 'Argentina', flag: '🇦🇷', titles: 3, tier: 'TITAN', ovr: 92, att: 91, mid: 95, def: 90, primary: '#38bdf8', secondary: '#ffffff', history: '3x Champions (1978, 1986, 2022) • 6x World Cup Finalists',
+              roster: [ { role: 'GK', num: 23, name: 'E. Martínez' }, { role: 'DEF', num: 13, name: 'Romero' }, { role: 'DEF', num: 19, name: 'Otamendi' }, { role: 'MID', num: 20, name: 'Mac Allister' }, { role: 'FWD', num: 10, name: 'Messi' } ] },
+            { id: 'GER', name: 'Germany', flag: '🇩🇪', titles: 4, tier: 'TITAN', ovr: 95, att: 94, mid: 96, def: 95, primary: '#ffffff', secondary: '#111827', history: '4x Champions (1954, 1974, 1990, 2014) • 8x World Cup Finalists',
+              roster: [ { role: 'GK', num: 1, name: 'Ter Stegen' }, { role: 'DEF', num: 2, name: 'Rüdiger' }, { role: 'DEF', num: 4, name: 'Tah' }, { role: 'MID', num: 10, name: 'Musiala' }, { role: 'FWD', num: 17, name: 'Wirtz' } ] },
+            { id: 'FRA', name: 'France', flag: '🇫🇷', titles: 2, tier: 'TITAN', ovr: 95, att: 97, mid: 95, def: 93, primary: '#1e3a8a', secondary: '#ef4444', history: '2x Champions (1998, 2018) • 4x Finalists in modern era',
+              roster: [ { role: 'GK', num: 16, name: 'Maignan' }, { role: 'DEF', num: 17, name: 'Saliba' }, { role: 'DEF', num: 4, name: 'Upamecano' }, { role: 'MID', num: 8, name: 'Tchouaméni' }, { role: 'FWD', num: 10, name: 'Mbappé' } ] },
+            { id: 'ITA', name: 'Italy', flag: '🇮🇹', titles: 4, tier: 'TITAN', ovr: 94, att: 92, mid: 94, def: 97, primary: '#2563eb', secondary: '#ffffff', history: '4x Champions (1934, 1938, 1982, 2006) • Legendary defensive heritage',
+              roster: [ { role: 'GK', num: 1, name: 'Donnarumma' }, { role: 'DEF', num: 23, name: 'Bastoni' }, { role: 'DEF', num: 5, name: 'Calafiori' }, { role: 'MID', num: 18, name: 'Barella' }, { role: 'FWD', num: 9, name: 'Retegui' } ] },
+            { id: 'ESP', name: 'Spain', flag: '🇪🇸', titles: 1, tier: 'TITAN', ovr: 96, att: 97, mid: 95, def: 94, primary: '#dc2626', secondary: '#facc15', history: '1x Champions (2010) • Tiki-taka golden generation',
+              roster: [ { role: 'GK', num: 23, name: 'Unai Simón' }, { role: 'DEF', num: 14, name: 'Laporte' }, { role: 'DEF', num: 2, name: 'Carvajal' }, { role: 'MID', num: 16, name: 'Rodri' }, { role: 'FWD', num: 19, name: 'Yamal' } ] },
+            { id: 'ENG', name: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', titles: 1, tier: 'TITAN', ovr: 91, att: 92, mid: 91, def: 90, primary: '#f8fafc', secondary: '#1e3a8a', history: '1x Champions (1966) • 3x World Cup Semi-Finalists',
+              roster: [ { role: 'GK', num: 1, name: 'Pickford' }, { role: 'DEF', num: 5, name: 'Stones' }, { role: 'DEF', num: 6, name: 'Guéhi' }, { role: 'MID', num: 10, name: 'Bellingham' }, { role: 'FWD', num: 9, name: 'Kane' } ] },
+
+            // TIER 2: HISTORICAL CONTENDERS & FINALISTS
+            { id: 'NED', name: 'Netherlands', flag: '🇳🇱', titles: 0, tier: 'CONTENDER', ovr: 90, att: 91, mid: 90, def: 89, primary: '#f97316', secondary: '#ffffff', history: '3x World Cup Finalists (1974, 1978, 2010) • Total Football pioneers',
+              roster: [ { role: 'GK', num: 1, name: 'Verbruggen' }, { role: 'DEF', num: 4, name: 'Van Dijk' }, { role: 'DEF', num: 5, name: 'Aké' }, { role: 'MID', num: 21, name: 'De Jong' }, { role: 'FWD', num: 11, name: 'Gakpo' } ] },
+            { id: 'POR', name: 'Portugal', flag: '🇵🇹', titles: 0, tier: 'CONTENDER', ovr: 89, att: 91, mid: 89, def: 87, primary: '#b91c1c', secondary: '#15803d', history: '2x Semi-Finalists (1966, 2006) • Eusébio & Ronaldo eras',
+              roster: [ { role: 'GK', num: 22, name: 'Diogo Costa' }, { role: 'DEF', num: 4, name: 'Rúben Dias' }, { role: 'DEF', num: 19, name: 'Nuno Mendes' }, { role: 'MID', num: 8, name: 'B. Fernandes' }, { role: 'FWD', num: 7, name: 'Ronaldo' } ] },
+            { id: 'CRO', name: 'Croatia', flag: '🇭🇷', titles: 0, tier: 'CONTENDER', ovr: 88, att: 87, mid: 91, def: 87, primary: '#ef4444', secondary: '#ffffff', history: '2018 Finalists & 2x Bronze Medalists (1998, 2022)',
+              roster: [ { role: 'GK', num: 1, name: 'Livaković' }, { role: 'DEF', num: 4, name: 'Gvardiol' }, { role: 'DEF', num: 6, name: 'Šutalo' }, { role: 'MID', num: 10, name: 'Modrić' }, { role: 'FWD', num: 9, name: 'Kramarić' } ] },
+            { id: 'BEL', name: 'Belgium', flag: '🇧🇪', titles: 0, tier: 'CONTENDER', ovr: 87, att: 88, mid: 89, def: 85, primary: '#dc2626', secondary: '#111827', history: '3rd Place (2018) & 4th Place (1986) • Golden generation',
+              roster: [ { role: 'GK', num: 1, name: 'Casteels' }, { role: 'DEF', num: 4, name: 'Faes' }, { role: 'DEF', num: 3, name: 'Theate' }, { role: 'MID', num: 7, name: 'De Bruyne' }, { role: 'FWD', num: 10, name: 'Lukaku' } ] },
+            { id: 'SWE', name: 'Sweden', flag: '🇸🇪', titles: 0, tier: 'CONTENDER', ovr: 85, att: 85, mid: 85, def: 86, primary: '#eab308', secondary: '#1d4ed8', history: '1958 Finalists & 2x Bronze Medalists (1950, 1994)',
+              roster: [ { role: 'GK', num: 1, name: 'Olsen' }, { role: 'DEF', num: 3, name: 'Lindelöf' }, { role: 'DEF', num: 4, name: 'Hien' }, { role: 'MID', num: 21, name: 'Kulusevski' }, { role: 'FWD', num: 9, name: 'Isak' } ] },
+            { id: 'POL', name: 'Poland', flag: '🇵🇱', titles: 0, tier: 'CONTENDER', ovr: 84, att: 86, mid: 83, def: 84, primary: '#ffffff', secondary: '#dc2626', history: '2x Bronze Medalists (1974, 1982) • Lato & Boniek era',
+              roster: [ { role: 'GK', num: 1, name: 'Skorupski' }, { role: 'DEF', num: 14, name: 'Kiwior' }, { role: 'DEF', num: 5, name: 'Bednarek' }, { role: 'MID', num: 10, name: 'Zieliński' }, { role: 'FWD', num: 9, name: 'Lewandowski' } ] },
+            { id: 'MEX', name: 'Mexico', flag: '🇲🇽', titles: 0, tier: 'CONTENDER', ovr: 84, att: 84, mid: 85, def: 83, primary: '#15803d', secondary: '#ffffff', history: '17 World Cup appearances • 2x Quarter-Finalists',
+              roster: [ { role: 'GK', num: 1, name: 'Malagón' }, { role: 'DEF', num: 3, name: 'Montes' }, { role: 'DEF', num: 5, name: 'Vásquez' }, { role: 'MID', num: 4, name: 'Edson Álvarez' }, { role: 'FWD', num: 11, name: 'S. Giménez' } ] },
+            { id: 'COL', name: 'Colombia', flag: '🇨🇴', titles: 0, tier: 'CONTENDER', ovr: 84, att: 86, mid: 84, def: 82, primary: '#facc15', secondary: '#1e3a8a', history: '2014 Quarter-Finalists • Golden Boot pedigree',
+              roster: [ { role: 'GK', num: 12, name: 'C. Vargas' }, { role: 'DEF', num: 23, name: 'D. Sánchez' }, { role: 'DEF', num: 21, name: 'Muñoz' }, { role: 'MID', num: 10, name: 'James' }, { role: 'FWD', num: 7, name: 'Luis Díaz' } ] },
+
+            // TIER 3: DARK HORSES & KNOCKOUT REGULARS
+            { id: 'MAR', name: 'Morocco', flag: '🇲🇦', titles: 0, tier: 'CONTENDER', ovr: 89, att: 88, mid: 89, def: 91, primary: '#dc2626', secondary: '#15803d', history: '2022 Semi-Finalists • First African nation in final four',
+              roster: [ { role: 'GK', num: 1, name: 'Bono' }, { role: 'DEF', num: 2, name: 'Hakimi' }, { role: 'DEF', num: 5, name: 'Aguerd' }, { role: 'MID', num: 10, name: 'Brahim Díaz' }, { role: 'FWD', num: 19, name: 'En-Nesyri' } ] },
+            { id: 'URU', name: 'Uruguay', flag: '🇺🇾', titles: 2, tier: 'DARKHORSE', ovr: 82, att: 83, mid: 81, def: 82, primary: '#0ea5e9', secondary: '#0f172a', history: '2x Champions (1930, 1950) • Inaugural World Cup winners',
+              roster: [ { role: 'GK', num: 1, name: 'Rochet' }, { role: 'DEF', num: 4, name: 'Araújo' }, { role: 'DEF', num: 2, name: 'Giménez' }, { role: 'MID', num: 15, name: 'Valverde' }, { role: 'FWD', num: 9, name: 'Darwin Núñez' } ] },
+            { id: 'KOR', name: 'South Korea', flag: '🇰🇷', titles: 0, tier: 'DARKHORSE', ovr: 82, att: 83, mid: 82, def: 81, primary: '#e11d48', secondary: '#111827', history: '2002 Semi-Finalists • 11 consecutive World Cups',
+              roster: [ { role: 'GK', num: 21, name: 'Jo Hyeon-woo' }, { role: 'DEF', num: 4, name: 'Kim Min-jae' }, { role: 'DEF', num: 22, name: 'Seol Young-woo' }, { role: 'MID', num: 18, name: 'Lee Kang-in' }, { role: 'FWD', num: 7, name: 'Son Heung-min' } ] },
+            { id: 'JPN', name: 'Japan', flag: '🇯🇵', titles: 0, tier: 'DARKHORSE', ovr: 82, att: 82, mid: 84, def: 80, primary: '#1d4ed8', secondary: '#ffffff', history: '4x Round of 16 • Giant killers in 2018 & 2022',
+              roster: [ { role: 'GK', num: 1, name: 'Z. Suzuki' }, { role: 'DEF', num: 16, name: 'Tomiyasu' }, { role: 'DEF', num: 4, name: 'Itakura' }, { role: 'MID', num: 20, name: 'Kubo' }, { role: 'FWD', num: 7, name: 'Mitoma' } ] },
+            { id: 'SUI', name: 'Switzerland', flag: '🇨🇭', titles: 0, tier: 'DARKHORSE', ovr: 82, att: 80, mid: 83, def: 83, primary: '#ef4444', secondary: '#ffffff', history: '3x Quarter-Finalists • Consistent knockout qualifier',
+              roster: [ { role: 'GK', num: 1, name: 'Kobel' }, { role: 'DEF', num: 5, name: 'Akanji' }, { role: 'DEF', num: 22, name: 'Schär' }, { role: 'MID', num: 10, name: 'Xhaka' }, { role: 'FWD', num: 7, name: 'Embolo' } ] },
+            { id: 'DEN', name: 'Denmark', flag: '🇩🇰', titles: 0, tier: 'DARKHORSE', ovr: 82, att: 82, mid: 83, def: 82, primary: '#dc2626', secondary: '#ffffff', history: '1998 Quarter-Finalists • Laudrup brothers legacy',
+              roster: [ { role: 'GK', num: 1, name: 'Schmeichel' }, { role: 'DEF', num: 6, name: 'Christensen' }, { role: 'DEF', num: 2, name: 'Andersen' }, { role: 'MID', num: 10, name: 'Eriksen' }, { role: 'FWD', num: 9, name: 'Højlund' } ] },
+            { id: 'USA', name: 'United States', flag: '🇺🇸', titles: 0, tier: 'DARKHORSE', ovr: 81, att: 81, mid: 82, def: 81, primary: '#f8fafc', secondary: '#1e3a8a', history: '1930 Semi-Finalists & 2002 Quarter-Finalists',
+              roster: [ { role: 'GK', num: 1, name: 'Turner' }, { role: 'DEF', num: 5, name: 'A. Robinson' }, { role: 'DEF', num: 3, name: 'Richards' }, { role: 'MID', num: 8, name: 'McKennie' }, { role: 'FWD', num: 10, name: 'Pulisic' } ] },
+            { id: 'CHI', name: 'Chile', flag: '🇨🇱', titles: 0, tier: 'DARKHORSE', ovr: 81, att: 82, mid: 81, def: 80, primary: '#dc2626', secondary: '#1d4ed8', history: '3rd Place (1962) • 9 World Cup appearances',
+              roster: [ { role: 'GK', num: 23, name: 'Cortés' }, { role: 'DEF', num: 3, name: 'Maripán' }, { role: 'DEF', num: 5, name: 'Paulo Díaz' }, { role: 'MID', num: 15, name: 'Valdés' }, { role: 'FWD', num: 10, name: 'A. Sánchez' } ] },
+            { id: 'SRB', name: 'Serbia', flag: '🇷🇸', titles: 0, tier: 'DARKHORSE', ovr: 80, att: 82, mid: 81, def: 78, primary: '#b91c1c', secondary: '#ffffff', history: '2x Semi-Finalists (1930, 1962 historical heritage)',
+              roster: [ { role: 'GK', num: 1, name: 'Rajković' }, { role: 'DEF', num: 4, name: 'Milenković' }, { role: 'DEF', num: 2, name: 'Pavlović' }, { role: 'MID', num: 20, name: 'Milinković-Savić' }, { role: 'FWD', num: 9, name: 'Mitrović' } ] },
+
+            // TIER 4: UNDERDOGS & EMERGING CONTENDERS
+            { id: 'SEN', name: 'Senegal', flag: '🇸🇳', titles: 0, tier: 'UNDERDOG', ovr: 79, att: 80, mid: 78, def: 79, primary: '#ffffff', secondary: '#16a34a', history: '2002 Quarter-Finalists • Stunned defending champs France',
+              roster: [ { role: 'GK', num: 16, name: 'É. Mendy' }, { role: 'DEF', num: 3, name: 'Koulibaly' }, { role: 'DEF', num: 19, name: 'Niakhaté' }, { role: 'MID', num: 17, name: 'P. M. Sarr' }, { role: 'FWD', num: 10, name: 'Mané' } ] },
+            { id: 'GHA', name: 'Ghana', flag: '🇬🇭', titles: 0, tier: 'UNDERDOG', ovr: 78, att: 79, mid: 79, def: 77, primary: '#ffffff', secondary: '#eab308', history: '2010 Quarter-Finalists • Inches from semi-finals',
+              roster: [ { role: 'GK', num: 1, name: 'Ati-Zigi' }, { role: 'DEF', num: 4, name: 'Salisu' }, { role: 'DEF', num: 2, name: 'Lamptey' }, { role: 'MID', num: 5, name: 'Partey' }, { role: 'FWD', num: 20, name: 'Kudus' } ] },
+            { id: 'CMR', name: 'Cameroon', flag: '🇨🇲', titles: 0, tier: 'UNDERDOG', ovr: 78, att: 79, mid: 77, def: 78, primary: '#16a34a', secondary: '#dc2626', history: '1990 Quarter-Finalists • Roger Milla & Indomitable Lions',
+              roster: [ { role: 'GK', num: 24, name: 'Onana' }, { role: 'DEF', num: 21, name: 'Castelletto' }, { role: 'DEF', num: 11, name: 'Tolo' }, { role: 'MID', num: 8, name: 'Anguissa' }, { role: 'FWD', num: 19, name: 'Mbeumo' } ] },
+            { id: 'NGA', name: 'Nigeria', flag: '🇳🇬', titles: 0, tier: 'UNDERDOG', ovr: 78, att: 80, mid: 78, def: 76, primary: '#15803d', secondary: '#ffffff', history: '3x Round of 16 • Super Eagles flair',
+              roster: [ { role: 'GK', num: 23, name: 'Nwabali' }, { role: 'DEF', num: 6, name: 'Ajayi' }, { role: 'DEF', num: 21, name: 'Bassey' }, { role: 'MID', num: 17, name: 'Iwobi' }, { role: 'FWD', num: 9, name: 'Osimhen' } ] },
+            { id: 'AUS', name: 'Australia', flag: '🇦🇺', titles: 0, tier: 'UNDERDOG', ovr: 77, att: 76, mid: 77, def: 78, primary: '#eab308', secondary: '#15803d', history: '2x Round of 16 (2006, 2022) • Socceroos grit',
+              roster: [ { role: 'GK', num: 1, name: 'Mat Ryan' }, { role: 'DEF', num: 19, name: 'Souttar' }, { role: 'DEF', num: 4, name: 'Rowles' }, { role: 'MID', num: 22, name: 'Irvine' }, { role: 'FWD', num: 23, name: 'Goodwin' } ] },
+            { id: 'CRC', name: 'Costa Rica', flag: '🇨🇷', titles: 0, tier: 'UNDERDOG', ovr: 76, att: 75, mid: 76, def: 78, primary: '#dc2626', secondary: '#1d4ed8', history: '2014 Quarter-Finalists • Topped Group of Death',
+              roster: [ { role: 'GK', num: 23, name: 'Sequeira' }, { role: 'DEF', num: 15, name: 'Calvo' }, { role: 'DEF', num: 4, name: 'Vargas' }, { role: 'MID', num: 10, name: 'Aguilera' }, { role: 'FWD', num: 9, name: 'Ugalde' } ] },
+            { id: 'KSA', name: 'Saudi Arabia', flag: '🇸🇦', titles: 0, tier: 'UNDERDOG', ovr: 75, att: 75, mid: 76, def: 74, primary: '#15803d', secondary: '#ffffff', history: '1994 Round of 16 • Defeated Argentina in 2022',
+              roster: [ { role: 'GK', num: 21, name: 'Al-Owais' }, { role: 'DEF', num: 5, name: 'Al-Bulayhi' }, { role: 'DEF', num: 12, name: 'Abdulhamid' }, { role: 'MID', num: 7, name: 'Al-Faraj' }, { role: 'FWD', num: 10, name: 'Al-Dawsari' } ] },
+            { id: 'CAN', name: 'Canada', flag: '🇨🇦', titles: 0, tier: 'UNDERDOG', ovr: 75, att: 77, mid: 75, def: 73, primary: '#dc2626', secondary: '#ffffff', history: '2x World Cup appearances (1986, 2022) • Rising pace',
+              roster: [ { role: 'GK', num: 16, name: 'Crépeau' }, { role: 'DEF', num: 19, name: 'A. Davies' }, { role: 'DEF', num: 2, name: 'Johnston' }, { role: 'MID', num: 7, name: 'Eustáquio' }, { role: 'FWD', num: 10, name: 'J. David' } ] }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. SYNTHESIZED SOUND EFFECTS (Web Audio API - No External Assets)
+         * ============================================================================
+         */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').innerText = soundEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'kick') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+                    gain.gain.setValueAtTime(0.4, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === 'whistle') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(2800, now);
+                    osc.frequency.setValueAtTime(3100, now + 0.08);
+                    osc.frequency.setValueAtTime(2750, now + 0.16);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'goal') {
+                    // Triumphant chord arpeggio
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'sawtooth';
+                        o.frequency.setValueAtTime(freq, now + i * 0.07);
+                        g.gain.setValueAtTime(0.18, now + i * 0.07);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.07 + 0.6);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + i * 0.07);
+                        o.stop(now + i * 0.07 + 0.6);
+                    });
+                } else if (type === 'post') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(180, now + 0.2);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                }
+            } catch (e) { /* Ignore audio errors if blocked */ }
+        }
+
+        /**
+         * ============================================================================
+         * 3. TOURNAMENT STATE & ENGINE (GROUPS + KNOCKOUTS)
+         * ============================================================================
+         */
+        let state = {
+            userTeamId: null,
+            phase: 'SELECT', // SELECT, GROUP, R16, QF, SF, FINAL, COMPLETE
+            groupRound: 0, // 0, 1, 2 (3 group matches)
+            groups: [], // 8 groups of 4 teams
+            knockout: {
+                R16: [],
+                QF: [],
+                SF: [],
+                FINAL: []
+            },
+            championId: null,
+            userEliminated: false
+        };
+
+        // Render Team Selection Cards
+        function renderTeamGrid(filterTier = 'ALL', searchQuery = '') {
+            const grid = document.getElementById('teams-grid');
+            grid.innerHTML = '';
+
+            const filtered = COUNTRIES.filter(c => {
+                const matchesTier = filterTier === 'ALL' || c.tier === filterTier;
+                const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                      c.id.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesTier && matchesSearch;
+            }).sort((a, b) => b.ovr - a.ovr);
+
+            filtered.forEach(team => {
+                const starCount = team.ovr >= 91 ? 5 : team.ovr >= 84 ? 4 : team.ovr >= 80 ? 3 : 2;
+                const stars = '⭐'.repeat(starCount);
+                const tierColor = team.tier === 'TITAN' ? 'border-amber-500/50 bg-slate-900/90' : 
+                                  team.tier === 'CONTENDER' ? 'border-emerald-500/30 bg-slate-900/80' : 
+                                  'border-slate-800 bg-slate-900/60';
+
+                const card = document.createElement('div');
+                card.className = `btn-sport cursor-pointer rounded-xl p-3.5 border ${tierColor} hover:border-amber-400 transition flex flex-col justify-between gap-2`;
+                card.onclick = () => selectCountry(team.id);
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-3xl">${team.flag}</span>
+                            <div>
+                                <div class="font-sport font-bold text-base text-white leading-tight">${team.name}</div>
+                                <div class="text-[10px] text-amber-400">${stars}</div>
+                            </div>
+                        </div>
+                        <div class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 font-sport font-black text-sm text-amber-400">
+                            ${team.ovr}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1 text-center bg-slate-950/60 rounded-lg p-1.5 text-[11px]">
+                        <div><span class="text-slate-400">ATT</span> <strong class="text-white">${team.att}</strong></div>
+                        <div><span class="text-slate-400">MID</span> <strong class="text-white">${team.mid}</strong></div>
+                        <div><span class="text-slate-400">DEF</span> <strong class="text-white">${team.def}</strong></div>
+                    </div>
+                    <div class="text-[10px] text-slate-300 bg-slate-950/40 rounded px-2 py-1 truncate">
+                        ⭐ ${team.roster.slice(1).map(p => p.name).join(' • ')}
+                    </div>
+                    <p class="text-[11px] text-slate-400 line-clamp-1">${team.history}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        let currentFilter = 'ALL';
+        function filterTeams(tier) {
+            currentFilter = tier;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-slate-950');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            event.target.classList.remove('bg-slate-800', 'text-slate-300');
+            event.target.classList.add('bg-amber-500', 'text-slate-950');
+            renderTeamGrid(tier, document.getElementById('team-search').value);
+        }
+
+        document.getElementById('team-search').addEventListener('input', (e) => {
+            renderTeamGrid(currentFilter, e.target.value);
+        });
+
+        function getTeam(id) {
+            return COUNTRIES.find(c => c.id === id);
+        }
+
+        // Seeded Pot Draw for 32 Countries into 8 Groups (A-H)
+        function selectCountry(teamId) {
+            initAudio();
+            state.userTeamId = teamId;
+            state.phase = 'GROUP';
+            state.groupRound = 0;
+            state.userEliminated = false;
+            state.championId = null;
+
+            // Sort by OVR to create 4 Realistic World Cup Pots of 8 teams each
+            const sorted = [...COUNTRIES].sort((a, b) => b.ovr - a.ovr);
+            const pots = [
+                shuffle(sorted.slice(0, 8)),
+                shuffle(sorted.slice(8, 16)),
+                shuffle(sorted.slice(16, 24)),
+                shuffle(sorted.slice(24, 32))
+            ];
+
+            const groupNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            state.groups = groupNames.map((letter, idx) => {
+                const members = [pots[0][idx], pots[1][idx], pots[2][idx], pots[3][idx]];
+                // Round-robin schedule for 4 teams (3 matchdays)
+                const schedule = [
+                    [ { home: members[0].id, away: members[1].id, played: false, hg: 0, ag: 0 },
+                      { home: members[2].id, away: members[3].id, played: false, hg: 0, ag: 0 } ],
+                    [ { home: members[0].id, away: members[2].id, played: false, hg: 0, ag: 0 },
+                      { home: members[1].id, away: members[3].id, played: false, hg: 0, ag: 0 } ],
+                    [ { home: members[3].id, away: members[0].id, played: false, hg: 0, ag: 0 },
+                      { home: members[1].id, away: members[2].id, played: false, hg: 0, ag: 0 } ]
+                ];
+
+                return {
+                    name: letter,
+                    standings: members.map(m => ({
+                        id: m.id, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0
+                    })),
+                    schedule
+                };
+            });
+
+            const userTeam = getTeam(teamId);
+            document.getElementById('user-team-badge').innerHTML = `${userTeam.flag} ${userTeam.name} (${userTeam.ovr})`;
+            
+            switchView('HUB');
+            updateHubUI();
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function switchView(viewName) {
+            document.getElementById('view-select').classList.add('hidden');
+            document.getElementById('view-hub').classList.add('hidden');
+            document.getElementById('view-match').classList.add('hidden');
+
+            if (viewName === 'SELECT') document.getElementById('view-select').classList.remove('hidden');
+            if (viewName === 'HUB') document.getElementById('view-hub').classList.remove('hidden');
+            if (viewName === 'MATCH') document.getElementById('view-match').classList.remove('hidden');
+        }
+
+        function switchHubTab(tab) {
+            if (tab === 'groups') {
+                document.getElementById('hub-groups-container').classList.remove('hidden');
+                document.getElementById('hub-knockout-container').classList.add('hidden');
+                document.getElementById('tab-groups').className = 'px-4 py-2 rounded-lg font-sport font-bold text-sm bg-slate-800 text-amber-400 border border-amber-500/40';
+                document.getElementById('tab-knockout').className = 'px-4 py-2 rounded-lg font-sport font-bold text-sm bg-slate-900 text-slate-400 hover:text-white';
+            } else {
+                document.getElementById('hub-groups-container').classList.add('hidden');
+                document.getElementById('hub-knockout-container').classList.remove('hidden');
+                document.getElementById('tab-knockout').className = 'px-4 py-2 rounded-lg font-sport font-bold text-sm bg-slate-800 text-amber-400 border border-amber-500/40';
+                document.getElementById('tab-groups').className = 'px-4 py-2 rounded-lg font-sport font-bold text-sm bg-slate-900 text-slate-400 hover:text-white';
+            }
+        }
+
+        // Find User's Next Match
+        function getUserNextMatch() {
+            if (state.userEliminated || state.phase === 'COMPLETE') return null;
+
+            if (state.phase === 'GROUP') {
+                for (let g of state.groups) {
+                    const roundMatches = g.schedule[state.groupRound];
+                    for (let m of roundMatches) {
+                        if (!m.played && (m.home === state.userTeamId || m.away === state.userTeamId)) {
+                            return { match: m, group: g };
+                        }
+                    }
+                }
+            } else {
+                const roundList = state.knockout[state.phase];
+                for (let m of roundList) {
+                    if (!m.played && (m.home === state.userTeamId || m.away === state.userTeamId)) {
+                        return { match: m };
+                    }
+                }
+            }
+            return null;
+        }
+
+        // Simulate AI Match weighted heavily by Historical OVR
+        function simulateAIMatchResult(homeId, awayId, allowDraw = true) {
+            const home = getTeam(homeId);
+            const away = getTeam(awayId);
+
+            // Historical pedigree gap creates realistic advantage
+            const diff = (home.ovr - away.ovr) / 10; // e.g., +2.0 for 96 vs 76
+            const homeExpected = Math.max(0.25, 1.35 + diff * 0.65);
+            const awayExpected = Math.max(0.25, 1.35 - diff * 0.65);
+
+            let hg = samplePoisson(homeExpected);
+            let ag = samplePoisson(awayExpected);
+            let penWinner = null;
+
+            if (!allowDraw && hg === ag) {
+                // Penalty shootout weighted slightly by composure/OVR
+                const homeProb = 0.5 + (home.ovr - away.ovr) * 0.008;
+                penWinner = Math.random() < homeProb ? homeId : awayId;
+            }
+
+            return { hg, ag, penWinner };
+        }
+
+        function samplePoisson(lambda) {
+            let L = Math.exp(-lambda);
+            let p = 1.0;
+            let k = 0;
+            do {
+                k++;
+                p *= Math.random();
+            } while (p > L);
+            return k - 1;
+        }
+
+        function updateGroupStandings(group, homeId, awayId, hg, ag, penWinnerId = null) {
+            const hRow = group.standings.find(s => s.id === homeId);
+            const aRow = group.standings.find(s => s.id === awayId);
+
+            hRow.p++; aRow.p++;
+            hRow.gf += hg; hRow.ga += ag;
+            aRow.gf += ag; aRow.ga += hg;
+
+            if (hg > ag) {
+                hRow.w++; hRow.pts += 3;
+                aRow.l++;
+            } else if (ag > hg) {
+                aRow.w++; aRow.pts += 3;
+                hRow.l++;
+            } else if (penWinnerId === homeId) {
+                hRow.w++; hRow.pts += 3;
+                aRow.l++;
+            } else if (penWinnerId === awayId) {
+                aRow.w++; aRow.pts += 3;
+                hRow.l++;
+            } else {
+                hRow.d++; hRow.pts += 1;
+                aRow.d++; aRow.pts += 1;
+            }
+
+            // Sort by Points -> Goal Difference -> Goals For -> Historical OVR
+            group.standings.sort((a, b) => {
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                const gdA = a.gf - a.ga;
+                const gdB = b.gf - b.ga;
+                if (gdB !== gdA) return gdB - gdA;
+                if (b.gf !== a.gf) return b.gf - a.gf;
+                return getTeam(b.id).ovr - getTeam(a.id).ovr;
+            });
+        }
+
+        // Advance Tournament after User Match completes
+        function completeUserMatchAndAdvance(homeGoals, awayGoals, penWinnerId = null) {
+            const nextInfo = getUserNextMatch();
+            if (nextInfo) {
+                const m = nextInfo.match;
+                m.played = true;
+                m.hg = homeGoals;
+                m.ag = awayGoals;
+                m.penWinner = penWinnerId;
+
+                if (state.phase === 'GROUP') {
+                    updateGroupStandings(nextInfo.group, m.home, m.away, homeGoals, awayGoals, penWinnerId);
+                }
+            }
+
+            // Simulate all remaining matches in the current round
+            if (state.phase === 'GROUP') {
+                state.groups.forEach(g => {
+                    g.schedule[state.groupRound].forEach(m => {
+                        if (!m.played) {
+                            const res = simulateAIMatchResult(m.home, m.away, true);
+                            m.played = true;
+                            m.hg = res.hg;
+                            m.ag = res.ag;
+                            updateGroupStandings(g, m.home, m.away, res.hg, res.ag);
+                        }
+                    });
+                });
+
+                state.groupRound++;
+                if (state.groupRound >= 3) {
+                    // Check if user qualified (Top 2 in their group)
+                    const userGroup = state.groups.find(g => g.standings.some(s => s.id === state.userTeamId));
+                    const rank = userGroup.standings.findIndex(s => s.id === state.userTeamId);
+                    if (rank > 1) {
+                        state.userEliminated = true;
+                    }
+                    generateRoundOf16();
+                }
+            } else {
+                // Knockout round
+                const roundMatches = state.knockout[state.phase];
+                roundMatches.forEach(m => {
+                    if (!m.played) {
+                        const res = simulateAIMatchResult(m.home, m.away, false);
+                        m.played = true;
+                        m.hg = res.hg;
+                        m.ag = res.ag;
+                        m.penWinner = res.penWinner;
+                    }
+                });
+
+                // Check if user won their knockout match
+                const userMatch = roundMatches.find(m => m.home === state.userTeamId || m.away === state.userTeamId);
+                if (userMatch) {
+                    const winnerId = getKnockoutWinner(userMatch);
+                    if (winnerId !== state.userTeamId) {
+                        state.userEliminated = true;
+                    }
+                }
+
+                advanceKnockoutStage();
+            }
+
+            // If user was eliminated, fast-sim the rest of the tournament so they can see who won the World Cup!
+            if (state.userEliminated && state.phase !== 'COMPLETE') {
+                fastSimulateRemainingTournament();
+            }
+
+            switchView('HUB');
+            updateHubUI();
+        }
+
+        function getKnockoutWinner(m) {
+            if (m.hg > m.ag) return m.home;
+            if (m.ag > m.hg) return m.away;
+            return m.penWinner || m.home;
+        }
+
+        function generateRoundOf16() {
+            state.phase = 'R16';
+            const g = state.groups;
+            // Classic World Cup Bracket: 1A vs 2B, 1C vs 2D, 1E vs 2F, 1G vs 2H, etc.
+            state.knockout.R16 = [
+                { home: g[0].standings[0].id, away: g[1].standings[1].id, played: false, hg: 0, ag: 0 },
+                { home: g[2].standings[0].id, away: g[3].standings[1].id, played: false, hg: 0, ag: 0 },
+                { home: g[4].standings[0].id, away: g[5].standings[1].id, played: false, hg: 0, ag: 0 },
+                { home: g[6].standings[0].id, away: g[7].standings[1].id, played: false, hg: 0, ag: 0 },
+                { home: g[1].standings[0].id, away: g[0].standings[1].id, played: false, hg: 0, ag: 0 },
+                { home: g[3].standings[0].id, away: g[2].standings[1].id, played: false, hg: 0, ag: 0 },
+                { home: g[5].standings[0].id, away: g[4].standings[1].id, played: false, hg: 0, ag: 0 },
+                { home: g[7].standings[0].id, away: g[6].standings[1].id, played: false, hg: 0, ag: 0 }
+            ];
+            switchHubTab('knockout');
+        }
+
+        function advanceKnockoutStage() {
+            if (state.phase === 'R16') {
+                const w = state.knockout.R16.map(getKnockoutWinner);
+                state.phase = 'QF';
+                state.knockout.QF = [
+                    { home: w[0], away: w[1], played: false, hg: 0, ag: 0 },
+                    { home: w[2], away: w[3], played: false, hg: 0, ag: 0 },
+                    { home: w[4], away: w[5], played: false, hg: 0, ag: 0 },
+                    { home: w[6], away: w[7], played: false, hg: 0, ag: 0 }
+                ];
+            } else if (state.phase === 'QF') {
+                const w = state.knockout.QF.map(getKnockoutWinner);
+                state.phase = 'SF';
+                state.knockout.SF = [
+                    { home: w[0], away: w[1], played: false, hg: 0, ag: 0 },
+                    { home: w[2], away: w[3], played: false, hg: 0, ag: 0 }
+                ];
+            } else if (state.phase === 'SF') {
+                const w = state.knockout.SF.map(getKnockoutWinner);
+                state.phase = 'FINAL';
+                state.knockout.FINAL = [
+                    { home: w[0], away: w[1], played: false, hg: 0, ag: 0 }
+                ];
+            } else if (state.phase === 'FINAL') {
+                state.championId = getKnockoutWinner(state.knockout.FINAL[0]);
+                state.phase = 'COMPLETE';
+            }
+        }
+
+        function fastSimulateRemainingTournament() {
+            while (state.phase !== 'COMPLETE') {
+                if (state.phase === 'GROUP') {
+                    state.groups.forEach(g => {
+                        g.schedule[state.groupRound].forEach(m => {
+                            if (!m.played) {
+                                const res = simulateAIMatchResult(m.home, m.away, true);
+                                m.played = true; m.hg = res.hg; m.ag = res.ag;
+                                updateGroupStandings(g, m.home, m.away, res.hg, res.ag);
+                            }
+                        });
+                    });
+                    state.groupRound++;
+                    if (state.groupRound >= 3) generateRoundOf16();
+                } else {
+                    state.knockout[state.phase].forEach(m => {
+                        if (!m.played) {
+                            const res = simulateAIMatchResult(m.home, m.away, false);
+                            m.played = true; m.hg = res.hg; m.ag = res.ag; m.penWinner = res.penWinner;
+                        }
+                    });
+                    advanceKnockoutStage();
+                }
+            }
+        }
+
+        // Update Hub UI (Groups, Bracket, Next Match)
+        function updateHubUI() {
+            const userTeam = getTeam(state.userTeamId);
+            document.getElementById('hub-user-flag').innerText = userTeam.flag;
+            document.getElementById('hub-user-name').innerText = userTeam.name;
+            document.getElementById('hub-user-ovr').innerText = `${userTeam.ovr} OVR`;
+            document.getElementById('hub-user-history').innerText = userTeam.history;
+            document.getElementById('hub-user-lineup').innerHTML = userTeam.roster.map(p => 
+                `<span class="px-2 py-0.5 rounded bg-slate-900/90 border border-slate-700 text-[11px] text-slate-200">
+                    <strong class="text-amber-400">#${p.num}</strong> ${p.name} <span class="text-slate-500">(${p.role})</span>
+                </span>`
+            ).join('');
+
+            const stageNames = {
+                'GROUP': `Group Stage • Matchday ${state.groupRound + 1} of 3`,
+                'R16': 'Knockout Stage • Round of 16',
+                'QF': 'Knockout Stage • Quarter-Finals',
+                'SF': 'Knockout Stage • Semi-Finals',
+                'FINAL': '🏆 WORLD CUP FINAL',
+                'COMPLETE': 'Tournament Concluded'
+            };
+            document.getElementById('hub-stage-badge').innerText = stageNames[state.phase];
+
+            const nextInfo = getUserNextMatch();
+            const nextBox = document.getElementById('next-match-box');
+            const endBox = document.getElementById('tournament-end-box');
+
+            if (nextInfo) {
+                nextBox.classList.remove('hidden');
+                endBox.classList.add('hidden');
+                const h = getTeam(nextInfo.match.home);
+                const a = getTeam(nextInfo.match.away);
+                const opp = h.id === state.userTeamId ? a : h;
+
+                document.getElementById('nm-home-flag').innerText = h.flag;
+                document.getElementById('nm-home-code').innerText = h.id;
+                document.getElementById('nm-away-flag').innerText = a.flag;
+                document.getElementById('nm-away-code').innerText = a.id;
+                document.getElementById('nm-opp-ovr').innerText = `${opp.ovr} OVR (${opp.name})`;
+            } else {
+                nextBox.classList.add('hidden');
+                endBox.classList.remove('hidden');
+                const champ = getTeam(state.championId);
+                const endMsg = document.getElementById('end-message');
+                if (state.championId === state.userTeamId) {
+                    endMsg.innerHTML = `
+                        <div class="font-sport text-2xl font-black text-amber-400">🏆 WORLD CHAMPIONS!</div>
+                        <div class="text-xs text-emerald-300">${userTeam.name} lifted the World Cup Trophy!</div>
+                    `;
+                } else {
+                    endMsg.innerHTML = `
+                        <div class="font-sport text-xl font-bold text-rose-400">Eliminated from World Cup</div>
+                        <div class="text-xs text-slate-300">Champions: ${champ ? champ.flag + ' ' + champ.name : 'TBD'}</div>
+                    `;
+                }
+            }
+
+            renderGroups();
+            renderBracket();
+        }
+
+        function renderGroups() {
+            const container = document.getElementById('hub-groups-container');
+            container.innerHTML = '';
+
+            state.groups.forEach(g => {
+                const isUserGroup = g.standings.some(s => s.id === state.userTeamId);
+                const card = document.createElement('div');
+                card.className = `glass-panel rounded-xl p-3 border ${isUserGroup ? 'border-amber-400/60' : 'border-slate-800'}`;
+
+                let rowsHtml = '';
+                g.standings.forEach((row, idx) => {
+                    const t = getTeam(row.id);
+                    const isUser = t.id === state.userTeamId;
+                    const qualifyDot = idx < 2 ? 'bg-emerald-500' : 'bg-slate-700';
+                    rowsHtml += `
+                        <tr class="border-t border-slate-800/80 ${isUser ? 'bg-amber-500/15 font-bold text-amber-300' : 'text-slate-300'}">
+                            <td class="py-1.5 flex items-center gap-1.5">
+                                <span class="w-1.5 h-3 rounded-full ${qualifyDot}"></span>
+                                <span>${t.flag}</span>
+                                <span class="truncate max-w-[75px]">${t.id}</span>
+                            </td>
+                            <td class="py-1.5 text-center text-slate-400">${row.p}</td>
+                            <td class="py-1.5 text-center text-slate-400">${row.gf - row.ga > 0 ? '+' + (row.gf - row.ga) : row.gf - row.ga}</td>
+                            <td class="py-1.5 text-center font-bold text-white">${row.pts}</td>
+                        </tr>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-sport font-bold text-sm text-amber-400">GROUP ${g.name}</span>
+                        ${isUserGroup ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Your Group</span>' : ''}
+                    </div>
+                    <table class="w-full text-xs">
+                        <thead>
+                            <tr class="text-[10px] text-slate-500 uppercase">
+                                <th class="text-left pb-1">Team</th>
+                                <th class="pb-1">MP</th>
+                                <th class="pb-1">GD</th>
+                                <th class="pb-1">PTS</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderBracket() {
+            const grid = document.getElementById('bracket-grid');
+            const rounds = [
+                { key: 'R16', label: 'Round of 16', count: 8 },
+                { key: 'QF', label: 'Quarter-Finals', count: 4 },
+                { key: 'SF', label: 'Semi-Finals', count: 2 },
+                { key: 'FINAL', label: 'World Cup Final', count: 1 }
+            ];
+
+            grid.innerHTML = '';
+            rounds.forEach(r => {
+                const col = document.createElement('div');
+                col.className = 'space-y-3';
+                col.innerHTML = `<div class="text-center font-sport font-bold text-xs uppercase tracking-wider text-amber-400 pb-1 border-b border-slate-800">${r.label}</div>`;
+
+                const matches = state.knockout[r.key];
+                for (let i = 0; i < r.count; i++) {
+                    const m = matches[i];
+                    const box = document.createElement('div');
+                    box.className = 'glass-panel rounded-xl p-2.5 border border-slate-800 text-xs space-y-1.5';
+
+                    if (!m) {
+                        box.innerHTML = `
+                            <div class="text-slate-600 flex justify-between"><span>TBD</span><span>-</span></div>
+                            <div class="text-slate-600 flex justify-between"><span>TBD</span><span>-</span></div>
+                        `;
+                    } else {
+                        const h = getTeam(m.home);
+                        const a = getTeam(m.away);
+                        const isUserMatch = h.id === state.userTeamId || a.id === state.userTeamId;
+                        if (isUserMatch) box.classList.add('border-amber-400/70');
+
+                        const winner = m.played ? getKnockoutWinner(m) : null;
+                        box.innerHTML = `
+                            <div class="flex justify-between items-center ${winner === h.id ? 'text-emerald-400 font-bold' : 'text-slate-300'}">
+                                <span>${h.flag} ${h.name}</span>
+                                <span class="font-sport font-bold">${m.played ? m.hg : '-'}</span>
+                            </div>
+                            <div class="flex justify-between items-center ${winner === a.id ? 'text-emerald-400 font-bold' : 'text-slate-300'}">
+                                <span>${a.flag} ${a.name}</span>
+                                <span class="font-sport font-bold">${m.played ? m.ag : '-'}</span>
+                            </div>
+                            ${m.penWinner ? `<div class="text-[10px] text-amber-400 text-right">Penalties: ${m.penWinner}</div>` : ''}
+                        `;
+                    }
+                    col.appendChild(box);
+                }
+                grid.appendChild(col);
+            });
+        }
+
+        function simulateUserMatch() {
+            const nextInfo = getUserNextMatch();
+            if (!nextInfo) return;
+            const isKnockout = state.phase !== 'GROUP';
+            const res = simulateAIMatchResult(nextInfo.match.home, nextInfo.match.away, !isKnockout);
+            completeUserMatchAndAdvance(res.hg, res.ag, res.penWinner);
+        }
+
+        /**
+         * ============================================================================
+         * 4. REAL-TIME 2D ARCADE SOCCER ENGINE (CANVAS)
+         * Historical ratings affect:
+         * - Player movement sprint speed & acceleration
+         * - Shot power & accuracy
+         * - AI Opponent tactical positioning, passing, and goalkeeper reflexes
+         * ============================================================================
+         */
+        const canvas = document.getElementById('pitch-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Logical Pitch Coordinates (1000 x 625)
+        const PITCH_W = 1000;
+        const PITCH_H = 625;
+        const GOAL_TOP = 235;
+        const GOAL_BOTTOM = 390;
+        const GOAL_DEPTH = 32;
+
+        let matchState = {
+            active: false,
+            paused: false,
+            half: 1,
+            timer: 0, // 0 to 90 game minutes (each half = 25 real seconds)
+            homeTeam: null,
+            awayTeam: null,
+            userIsHome: true,
+            homeScore: 0,
+            awayScore: 0,
+            ball: { x: 500, y: 312.5, vx: 0, vy: 0, radius: 9, owner: null, trail: [] },
+            players: [],
+            controlledPlayer: null,
+            particles: [],
+            overlayCallback: null,
+            shotCharge: {
+                active: false,
+                power: 0 // 0.0 to 1.0
+            },
+            penalties: {
+                active: false,
+                round: 0,
+                homeShots: [],
+                awayShots: [],
+                userTurn: true
+            }
+        };
+
+        // Input tracking
+        const keys = {};
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (!keys['Space'] && matchState.active && !matchState.paused) {
+                    startShootOrTackle();
+                }
+            }
+            keys[e.code] = true;
+            if (matchState.active && !matchState.paused) {
+                if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                    e.preventDefault();
+                    handleUserPassOrSwitch();
+                }
+            }
+        });
+        window.addEventListener('keyup', e => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (matchState.active && !matchState.paused) {
+                    releaseUserShot();
+                }
+            }
+            keys[e.code] = false;
+        });
+
+        // Setup Mobile Touch Controls
+        function bindTouchButton(btnId, keyCode, onPressCallback = null, onReleaseCallback = null) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            const start = (e) => {
+                e.preventDefault();
+                btn.classList.add('active');
+                keys[keyCode] = true;
+                if (onPressCallback && matchState.active && !matchState.paused) onPressCallback();
+            };
+            const end = (e) => {
+                e.preventDefault();
+                btn.classList.remove('active');
+                keys[keyCode] = false;
+                if (onReleaseCallback && matchState.active && !matchState.paused) onReleaseCallback();
+            };
+            btn.addEventListener('touchstart', start, { passive: false });
+            btn.addEventListener('touchend', end, { passive: false });
+            btn.addEventListener('mousedown', start);
+            btn.addEventListener('mouseup', end);
+            btn.addEventListener('mouseleave', () => {
+                if (btn.classList.contains('active')) {
+                    btn.classList.remove('active');
+                    keys[keyCode] = false;
+                    if (onReleaseCallback && matchState.active && !matchState.paused) onReleaseCallback();
+                }
+            });
+        }
+
+        bindTouchButton('btn-up', 'ArrowUp');
+        bindTouchButton('btn-down', 'ArrowDown');
+        bindTouchButton('btn-left', 'ArrowLeft');
+        bindTouchButton('btn-right', 'ArrowRight');
+        bindTouchButton('btn-shoot', 'Space', startShootOrTackle, releaseUserShot);
+        bindTouchButton('btn-pass', 'KeyE', handleUserPassOrSwitch);
+
+        // Responsive Canvas Resizing
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!wrapper) return;
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(canvas.width / PITCH_W, 0, 0, canvas.height / PITCH_H, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function startUserMatch() {
+            const nextInfo = getUserNextMatch();
+            if (!nextInfo) return;
+
+            initAudio();
+            const home = getTeam(nextInfo.match.home);
+            const away = getTeam(nextInfo.match.away);
+
+            matchState.homeTeam = home;
+            matchState.awayTeam = away;
+            matchState.userIsHome = (home.id === state.userTeamId);
+            matchState.homeScore = 0;
+            matchState.awayScore = 0;
+            matchState.half = 1;
+            matchState.timer = 0;
+            matchState.active = true;
+            matchState.paused = false;
+            matchState.particles = [];
+
+            // HUD Update
+            document.getElementById('hud-home-flag').innerText = home.flag;
+            document.getElementById('hud-home-name').innerText = home.id;
+            document.getElementById('hud-home-ovr').innerText = `${home.ovr} OVR`;
+            document.getElementById('hud-away-flag').innerText = away.flag;
+            document.getElementById('hud-away-name').innerText = away.id;
+            document.getElementById('hud-away-ovr').innerText = `${away.ovr} OVR`;
+            document.getElementById('hud-home-score').innerText = '0';
+            document.getElementById('hud-away-score').innerText = '0';
+            document.getElementById('hud-half').innerText = '1st Half';
+            document.getElementById('penalty-overlay').classList.add('hidden');
+            document.getElementById('match-overlay').classList.add('hidden');
+
+            spawnPlayers();
+            resetKickoff(true);
+            switchView('MATCH');
+            resizeCanvas();
+            playSound('whistle');
+        }
+
+        function spawnPlayers() {
+            matchState.players = [];
+            const createSquad = (team, isHome) => {
+                const dir = isHome ? 1 : -1;
+                const baseX = isHome ? 0 : PITCH_W;
+
+                // Scale physical attributes from Historical Pedigree (75 to 97 OVR)
+                const baseSpeed = 1.9 + ((team.ovr - 70) / 30) * 0.75; // Slower, controlled pacing
+                const aiSkill = Math.max(0.15, Math.min(0.95, (team.ovr - 70) / 30));
+                // CPU movement speed scales strongly with team rating (lower OVR = much slower, higher OVR = fast)
+                const cpuSpeedMult = 0.56 + aiSkill * 0.42; // Ranges from ~0.63 (75 OVR) up to ~0.94 (97 OVR)
+                const speedFactor = (team.id === state.userTeamId) ? baseSpeed : baseSpeed * cpuSpeedMult;
+                const baseShot = 11.5 + ((team.att - 70) / 30) * 4.5;
+                const shotFactor = (team.id === state.userTeamId) ? baseShot : baseShot * 0.72; // CPU kicks/shots are slower while user keeps full shot speed
+                const gkSkill = Math.max(0.15, Math.min(0.98, (team.def - 70) / 28)); // Goalkeeper rating tied to team DEF & OVR
+                // 5v5 Fast-paced World Cup Arcade Setup: 1 GK, 2 DEF, 1 MID, 1 FWD mapped to recent real roster
+                const formations = [
+                    { role: 'GK',  x: baseX + dir * 48,  y: 312.5 },
+                    { role: 'DEF', x: baseX + dir * 210, y: 185   },
+                    { role: 'DEF', x: baseX + dir * 210, y: 440   },
+                    { role: 'MID', x: baseX + dir * 340, y: 312.5 },
+                    { role: 'FWD', x: baseX + dir * 445, y: 312.5 }
+                ];
+
+                formations.forEach((f, idx) => {
+                    const rosterPlayer = team.roster[idx] || { num: idx + 1, name: f.role };
+                    matchState.players.push({
+                        teamId: team.id,
+                        isHome,
+                        isUserTeam: team.id === state.userTeamId,
+                        role: f.role,
+                        num: rosterPlayer.num,
+                        name: rosterPlayer.name,
+                        homeX: f.x,
+                        homeY: f.y,
+                        x: f.x,
+                        y: f.y,
+                        vx: 0,
+                        vy: 0,
+                        radius: f.role === 'GK' ? 15 + gkSkill * 4 : 15, // Elite keepers cover more goal area
+                        speed: f.role === 'GK' ? (1.4 + gkSkill * 2.1) : speedFactor,
+                        shotPower: shotFactor,
+                        aiSkill,
+                        gkSkill,
+                        primary: team.primary,
+                        secondary: team.secondary,
+                        tackleCooldown: 0,
+                        diveCooldown: 0
+                    });
+                });
+            };
+
+            createSquad(matchState.homeTeam, true);
+            createSquad(matchState.awayTeam, false);
+
+            // Set initial user controlled player to Forward/Mid
+            const userOutfield = matchState.players.filter(p => p.isUserTeam && p.role !== 'GK');
+            matchState.controlledPlayer = userOutfield[userOutfield.length - 1];
+        }
+
+        function resetKickoff(homeKickoff) {
+            matchState.ball.x = 500;
+            matchState.ball.y = 312.5;
+            matchState.ball.vx = 0;
+            matchState.ball.vy = 0;
+            matchState.ball.owner = null;
+            matchState.ball.trail = [];
+            matchState.shotCharge.active = false;
+            matchState.shotCharge.power = 0;
+
+            matchState.players.forEach(p => {
+                p.x = p.homeX;
+                p.y = p.homeY;
+                p.vx = 0;
+                p.vy = 0;
+                p.tackleCooldown = 0;
+            });
+
+            // Place striker on kickoff spot
+            const kicker = matchState.players.find(p => p.isHome === homeKickoff && p.role === 'FWD');
+            if (kicker) {
+                kicker.x = 500 + (homeKickoff ? -16 : 16);
+                kicker.y = 312.5;
+                if (kicker.isUserTeam) matchState.controlledPlayer = kicker;
+            }
+        }
+
+        function showMatchOverlay(badge, title, subtitle, btnText = null, callback = null) {
+            matchState.paused = true;
+            document.getElementById('overlay-badge').innerText = badge;
+            document.getElementById('overlay-title').innerText = title;
+            document.getElementById('overlay-subtitle').innerText = subtitle;
+
+            const btn = document.getElementById('overlay-btn');
+            if (btnText) {
+                btn.innerText = btnText;
+                btn.classList.remove('hidden');
+                matchState.overlayCallback = callback;
+            } else {
+                btn.classList.add('hidden');
+                matchState.overlayCallback = null;
+            }
+            document.getElementById('match-overlay').classList.remove('hidden');
+        }
+
+        function handleOverlayAction() {
+            document.getElementById('match-overlay').classList.add('hidden');
+            matchState.paused = false;
+            if (matchState.overlayCallback) {
+                const cb = matchState.overlayCallback;
+                matchState.overlayCallback = null;
+                cb();
+            }
+        }
+
+        // User Action: Start Charging Shot (if has ball) or Slide Tackle (if defending)
+        function startShootOrTackle() {
+            const p = matchState.controlledPlayer;
+            if (!p) return;
+
+            if (matchState.ball.owner === p) {
+                matchState.shotCharge.active = true;
+                matchState.shotCharge.power = 0.15; // Minimum starting charge
+            } else if (p.tackleCooldown <= 0) {
+                // LUNGE / TACKLE
+                const angle = Math.atan2(matchState.ball.y - p.y, matchState.ball.x - p.x);
+                p.vx = Math.cos(angle) * (p.speed * 2.4);
+                p.vy = Math.sin(angle) * (p.speed * 2.4);
+                p.tackleCooldown = 35;
+                playSound('kick');
+            }
+        }
+
+        // User Action: Release Spacebar to Fire Charged Shot
+        function releaseUserShot() {
+            if (!matchState.shotCharge.active) return;
+            const charge = matchState.shotCharge.power;
+            matchState.shotCharge.active = false;
+            matchState.shotCharge.power = 0;
+
+            const p = matchState.controlledPlayer;
+            if (!p || matchState.ball.owner !== p) return;
+
+            // SHOOT TOWARD OPPONENT GOAL (Scales from soft tap ~45% to rocket ~135% of shotPower)
+            const targetX = p.isHome ? PITCH_W - 10 : 10;
+            let aimOffsetY = 0;
+            if (keys['ArrowUp'] || keys['KeyW']) aimOffsetY = -52;
+            if (keys['ArrowDown'] || keys['KeyS']) aimOffsetY = 52;
+
+            const targetY = 312.5 + aimOffsetY + (Math.random() - 0.5) * 24;
+            const angle = Math.atan2(targetY - matchState.ball.y, targetX - matchState.ball.x);
+            const finalShotSpeed = p.shotPower * (0.45 + charge * 0.9);
+
+            matchState.ball.owner = null;
+            matchState.ball.vx = Math.cos(angle) * finalShotSpeed;
+            matchState.ball.vy = Math.sin(angle) * finalShotSpeed;
+            p.tackleCooldown = 25;
+            playSound('kick');
+            spawnParticles(matchState.ball.x, matchState.ball.y, charge > 0.75 ? '#ef4444' : '#facc15', Math.floor(6 + charge * 10));
+        }
+
+        // User Action: Pass to Teammate (if has ball) or Switch Controlled Player
+        function handleUserPassOrSwitch() {
+            const p = matchState.controlledPlayer;
+            if (!p) return;
+            matchState.shotCharge.active = false;
+            matchState.shotCharge.power = 0;
+
+            const teammates = matchState.players.filter(t => t.isUserTeam && t !== p && t.role !== 'GK');
+
+            if (matchState.ball.owner === p && teammates.length > 0) {
+                // Find best forward teammate
+                let bestMate = teammates[0];
+                let bestScore = -9999;
+                const dir = p.isHome ? 1 : -1;
+
+                teammates.forEach(m => {
+                    const forwardGain = (m.x - p.x) * dir;
+                    const dist = Math.hypot(m.x - p.x, m.y - p.y);
+                    const score = forwardGain * 1.2 - dist * 0.3;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMate = m;
+                    }
+                });
+
+                const angle = Math.atan2(bestMate.y - matchState.ball.y, bestMate.x - matchState.ball.x);
+                const passSpeed = Math.min(12.5, Math.max(8.5, Math.hypot(bestMate.x - p.x, bestMate.y - p.y) * 0.035));
+
+                matchState.ball.owner = null;
+                matchState.ball.vx = Math.cos(angle) * passSpeed;
+                matchState.ball.vy = Math.sin(angle) * passSpeed;
+                p.tackleCooldown = 20;
+                matchState.controlledPlayer = bestMate;
+                playSound('kick');
+            } else {
+                // Switch to nearest user player to ball
+                switchToNearestPlayer();
+            }
+        }
+
+        function switchToNearestPlayer() {
+            const candidates = matchState.players.filter(t => t.isUserTeam && t.role !== 'GK');
+            let nearest = candidates[0];
+            let minDist = Infinity;
+            candidates.forEach(c => {
+                const d = Math.hypot(c.x - matchState.ball.x, c.y - matchState.ball.y);
+                if (d < minDist) {
+                    minDist = d;
+                    nearest = c;
+                }
+            });
+            if (nearest) matchState.controlledPlayer = nearest;
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 1 + Math.random() * 4;
+                matchState.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    life: 25 + Math.random() * 15,
+                    color
+                });
+            }
+        }
+
+        // Main Physics & AI Loop (Fixed 60 FPS step)
+        let lastTime = 0;
+        function gameLoop(timestamp) {
+            requestAnimationFrame(gameLoop);
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+            lastTime = timestamp;
+
+            if (matchState.active && !matchState.paused) {
+                updateMatch(dt);
+            }
+            if (matchState.active) {
+                renderPitch();
+            }
+        }
+
+        function updateMatch(dt) {
+            // Advance Match Clock (Slower paced match: ~75 real seconds for 90 mins)
+            matchState.timer += dt * 1.2;
+            const displayMin = Math.min(90, Math.floor(matchState.timer));
+            document.getElementById('hud-clock').innerText = `${displayMin.toString().padStart(2, '0')}'`;
+
+            // Check Halftime
+            if (matchState.half === 1 && matchState.timer >= 45) {
+                matchState.half = 2;
+                matchState.timer = 45;
+                document.getElementById('hud-half').innerText = '2nd Half';
+                playSound('whistle');
+                showMatchOverlay('45\' Halftime', `${matchState.homeScore} - ${matchState.awayScore}`, 'Teams switch sides for the second half!', 'Start 2nd Half', () => {
+                    resetKickoff(false);
+                    playSound('whistle');
+                });
+                return;
+            }
+
+            // Check Fulltime
+            if (matchState.timer >= 90) {
+                playSound('whistle');
+                if (matchState.homeScore === matchState.awayScore) {
+                    // Trigger Penalty Shootout on any tie!
+                    matchState.paused = true;
+                    startPenaltyShootout();
+                } else {
+                    const summary = `${matchState.homeTeam.name} ${matchState.homeScore} - ${matchState.awayScore} ${matchState.awayTeam.name}`;
+                    showMatchOverlay('90\' Full Time', 'MATCH ENDED', summary, 'Return to Tournament', () => {
+                        matchState.active = false;
+                        completeUserMatchAndAdvance(matchState.homeScore, matchState.awayScore, null);
+                    });
+                }
+                return;
+            }
+
+            // Update Particles
+            matchState.particles.forEach(pt => {
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.life--;
+            });
+            matchState.particles = matchState.particles.filter(pt => pt.life > 0);
+
+            // Update Shot Power Charge while holding Space
+            if (matchState.shotCharge.active) {
+                if (matchState.ball.owner === matchState.controlledPlayer) {
+                    matchState.shotCharge.power = Math.min(1.0, matchState.shotCharge.power + dt * 1.15);
+                } else {
+                    matchState.shotCharge.active = false;
+                    matchState.shotCharge.power = 0;
+                }
+            }
+
+            // Update Players (User & AI)
+            matchState.players.forEach(p => {
+                if (p.tackleCooldown > 0) p.tackleCooldown--;
+                if (p.diveCooldown > 0) p.diveCooldown--;
+
+                if (p === matchState.controlledPlayer) {
+                    // USER CONTROLLED PLAYER
+                    let ix = 0, iy = 0;
+                    if (keys['ArrowUp'] || keys['KeyW']) iy -= 1;
+                    if (keys['ArrowDown'] || keys['KeyS']) iy += 1;
+                    if (keys['ArrowLeft'] || keys['KeyA']) ix -= 1;
+                    if (keys['ArrowRight'] || keys['KeyD']) ix += 1;
+
+                    if (ix !== 0 || iy !== 0) {
+                        const len = Math.hypot(ix, iy);
+                        ix /= len; iy /= len;
+                        p.vx = ix * p.speed;
+                        p.vy = iy * p.speed;
+                    } else {
+                        p.vx *= 0.78;
+                        p.vy *= 0.78;
+                    }
+                } else {
+                    // AI PLAYER LOGIC (Weighted by Historical Pedigree `p.aiSkill`)
+                    updateAIPlayer(p);
+                }
+
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // Keep players inside pitch bounds
+                p.x = Math.max(25, Math.min(PITCH_W - 25, p.x));
+                p.y = Math.max(25, Math.min(PITCH_H - 25, p.y));
+
+                // Ball Possession & Tackling Check
+                const distToBall = Math.hypot(matchState.ball.x - p.x, matchState.ball.y - p.y);
+                const catchRadius = p.role === 'GK' ? (p.radius + matchState.ball.radius + 3 + p.gkSkill * 8) : (p.radius + matchState.ball.radius + 2);
+                if (distToBall < catchRadius && p.tackleCooldown <= 0) {
+                    const currentOwner = matchState.ball.owner;
+                    const ballSpeed = Math.hypot(matchState.ball.vx, matchState.ball.vy);
+                    if (!currentOwner) {
+                        // Goalkeeper shot-stopping check on fast shots based on rating
+                        if (p.role === 'GK' && ballSpeed > 10.5) {
+                            const saveProb = 0.35 + p.gkSkill * 0.58; // Top keepers save up to ~93%, lower rated ~45%
+                            if (Math.random() > saveProb) {
+                                // Shot beats the keeper!
+                                p.tackleCooldown = 18;
+                                return;
+                            }
+                        }
+                        // Claim loose ball or make clean save
+                        matchState.ball.owner = p;
+                        if (p.role === 'GK' && ballSpeed > 8) {
+                            playSound('post');
+                            spawnParticles(p.x, p.y, '#10b981', 12);
+                        }
+                        if (p.isUserTeam && p.role !== 'GK') {
+                            matchState.controlledPlayer = p;
+                        }
+                    } else if (currentOwner.teamId !== p.teamId && currentOwner.tackleCooldown <= 0) {
+                        // Dispossess opponent! Higher OVR defends better
+                        const stealChance = 0.35 + (p.aiSkill * 0.45);
+                        if (Math.random() < stealChance || p === matchState.controlledPlayer) {
+                            currentOwner.tackleCooldown = 40;
+                            matchState.ball.owner = p;
+                            playSound('kick');
+                            spawnParticles(p.x, p.y, '#ffffff', 6);
+                            if (p.isUserTeam && p.role !== 'GK') {
+                                matchState.controlledPlayer = p;
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Auto-switch controlled player if user team doesn't have the ball and user player is far away
+            if (matchState.ball.owner && !matchState.ball.owner.isUserTeam) {
+                const curDist = Math.hypot(matchState.controlledPlayer.x - matchState.ball.x, matchState.controlledPlayer.y - matchState.ball.y);
+                if (curDist > 260 && Math.random() < 0.05) {
+                    switchToNearestPlayer();
+                }
+            }
+
+            // Update Ball Physics
+            const b = matchState.ball;
+            if (b.owner) {
+                // Dribble slightly ahead of player
+                const dir = b.owner.isHome ? 1 : -1;
+                const moveAngle = Math.hypot(b.owner.vx, b.owner.vy) > 0.3 ? Math.atan2(b.owner.vy, b.owner.vx) : (dir === 1 ? 0 : Math.PI);
+                b.x = b.owner.x + Math.cos(moveAngle) * 14;
+                b.y = b.owner.y + Math.sin(moveAngle) * 14;
+                b.vx = b.owner.vx;
+                b.vy = b.owner.vy;
+
+                // Goalkeeper quick distribution
+                if (b.owner.role === 'GK') {
+                    const gk = b.owner;
+                    const mates = matchState.players.filter(m => m.teamId === gk.teamId && m !== gk);
+                    const target = mates[Math.floor(Math.random() * mates.length)];
+                    const ang = Math.atan2(target.y - gk.y, target.x - gk.x);
+                    const distSpeed = gk.isUserTeam ? 10.5 : 5.5;
+                    gk.tackleCooldown = 45;
+                    b.owner = null;
+                    b.vx = Math.cos(ang) * distSpeed;
+                    b.vy = Math.sin(ang) * distSpeed;
+                    playSound('kick');
+                }
+            } else {
+                b.x += b.vx;
+                b.y += b.vy;
+                b.vx *= 0.978; // Grass friction
+                b.vy *= 0.978;
+
+                // Trail effect for fast shots
+                if (Math.hypot(b.vx, b.vy) > 7) {
+                    b.trail.push({ x: b.x, y: b.y });
+                    if (b.trail.length > 8) b.trail.shift();
+                } else {
+                    b.trail = [];
+                }
+
+                // Top & Bottom Touchline Bounce
+                if (b.y < 18) { b.y = 18; b.vy = Math.abs(b.vy) * 0.8; }
+                if (b.y > PITCH_H - 18) { b.y = PITCH_H - 18; b.vy = -Math.abs(b.vy) * 0.8; }
+
+                // Goal Detection vs Endline Bounce
+                const inGoalY = b.y > GOAL_TOP && b.y < GOAL_BOTTOM;
+                if (b.x < 18) {
+                    if (inGoalY) {
+                        scoreGoal(false); // Away Team Scored!
+                        return;
+                    } else {
+                        b.x = 18;
+                        b.vx = Math.abs(b.vx) * 0.75;
+                        playSound('post');
+                    }
+                } else if (b.x > PITCH_W - 18) {
+                    if (inGoalY) {
+                        scoreGoal(true); // Home Team Scored!
+                        return;
+                    } else {
+                        b.x = PITCH_W - 18;
+                        b.vx = -Math.abs(b.vx) * 0.75;
+                        playSound('post');
+                    }
+                }
+            }
+        }
+
+        function updateAIPlayer(p) {
+            const b = matchState.ball;
+            const dir = p.isHome ? 1 : -1;
+
+            // 1. GOALKEEPER AI (Scales heavily with team rating `p.gkSkill`)
+            if (p.role === 'GK') {
+                const goalX = p.isHome ? 45 : PITCH_W - 45;
+                let targetY = b.y;
+
+                // Predict incoming shot trajectory for higher-rated keepers
+                const shotComingTowardGoal = (p.isHome && b.vx < -3) || (!p.isHome && b.vx > 3);
+                if (!b.owner && shotComingTowardGoal) {
+                    const timeToGoal = Math.abs((goalX - b.x) / b.vx);
+                    const predictedY = b.y + b.vy * timeToGoal;
+                    // Higher gkSkill = accurate trajectory reading; lower gkSkill = reacts late to raw ball Y
+                    targetY = b.y * (1 - p.gkSkill) + predictedY * p.gkSkill;
+
+                    // Explosive diving save lunge when a fast shot nears the goal
+                    const distToGoal = Math.abs(b.x - goalX);
+                    if (distToGoal < 190 && p.diveCooldown <= 0 && Math.random() < (0.04 + p.gkSkill * 0.14)) {
+                        const clampedDiveY = Math.max(GOAL_TOP + 10, Math.min(GOAL_BOTTOM - 10, targetY));
+                        const diveDy = clampedDiveY - p.y;
+                        p.vy = Math.sign(diveDy) * (p.speed * (1.45 + p.gkSkill * 0.75));
+                        p.diveCooldown = Math.round(55 - p.gkSkill * 25);
+                        return;
+                    }
+                }
+
+                targetY = Math.max(GOAL_TOP + 10, Math.min(GOAL_BOTTOM - 10, targetY));
+                const dy = targetY - p.y;
+                p.vx = (goalX - p.x) * 0.12;
+                const reactionFactor = 0.06 + p.gkSkill * 0.22;
+                p.vy = Math.sign(dy) * Math.min(Math.abs(dy) * reactionFactor, p.speed);
+                return;
+            }
+
+            // 2. AI WITH BALL
+            if (b.owner === p) {
+                const oppGoalX = p.isHome ? PITCH_W - 20 : 20;
+                const distToGoal = Math.abs(oppGoalX - p.x);
+
+                // Shoot if in range!
+                if (distToGoal < 260 && Math.random() < (0.03 + p.aiSkill * 0.04)) {
+                    const targetY = 312.5 + (Math.random() - 0.5) * 110;
+                    const ang = Math.atan2(targetY - b.y, oppGoalX - b.x);
+                    b.owner = null;
+                    b.vx = Math.cos(ang) * p.shotPower;
+                    b.vy = Math.sin(ang) * p.shotPower;
+                    p.tackleCooldown = 30;
+                    playSound('kick');
+                    return;
+                }
+
+                // Pass to open teammate (higher frequency + supports forward and lateral/build-up passes)
+                if (Math.random() < (0.045 + p.aiSkill * 0.055)) {
+                    const mates = matchState.players.filter(m => m.teamId === p.teamId && m !== p && m.role !== 'GK');
+                    // Prefer forward teammates first, or open lateral teammates if under pressure
+                    const forwardMates = mates.filter(m => (m.x - p.x) * dir > 20);
+                    const openMates = mates.filter(m => (m.x - p.x) * dir > -45 && Math.hypot(m.x - p.x, m.y - p.y) > 70);
+                    const pool = forwardMates.length > 0 ? forwardMates : openMates;
+
+                    if (pool.length > 0) {
+                        const targetMate = pool[Math.floor(Math.random() * pool.length)];
+                        const ang = Math.atan2(targetMate.y - b.y, targetMate.x - b.x);
+                        const aiPassSpeed = p.isUserTeam ? 10 : 5.4;
+                        b.owner = null;
+                        b.vx = Math.cos(ang) * aiPassSpeed;
+                        b.vy = Math.sin(ang) * aiPassSpeed;
+                        p.tackleCooldown = 25;
+                        playSound('kick');
+                        return;
+                    }
+                }
+
+                // Dribble toward opponent goal with slight weave (scales with CPU team rating)
+                const targetY = 312.5 + Math.sin(matchState.timer * 2 + p.num) * 80;
+                const ang = Math.atan2(targetY - p.y, oppGoalX - p.x);
+                const dribbleMult = p.isUserTeam ? 0.92 : (0.58 + p.aiSkill * 0.30);
+                p.vx = Math.cos(ang) * p.speed * dribbleMult;
+                p.vy = Math.sin(ang) * p.speed * dribbleMult;
+                return;
+            }
+
+            // 3. OFF-BALL MOVEMENT (Attacking support vs Defensive pressing)
+            const teamHasBall = b.owner && b.owner.teamId === p.teamId;
+            const distToBall = Math.hypot(b.x - p.x, b.y - p.y);
+
+            // Closest teammate presses the ball
+            const teammates = matchState.players.filter(m => m.teamId === p.teamId && m.role !== 'GK');
+            const isClosest = teammates.every(m => Math.hypot(b.x - m.x, b.y - m.y) >= distToBall - 5);
+
+            if (!teamHasBall && isClosest) {
+                const ang = Math.atan2(b.y - p.y, b.x - p.x);
+                p.vx = Math.cos(ang) * p.speed * (0.75 + p.aiSkill * 0.25);
+                p.vy = Math.sin(ang) * p.speed * (0.75 + p.aiSkill * 0.25);
+            } else {
+                // Tactical positioning shift based on ball location
+                const shiftX = (b.x - 500) * (teamHasBall ? 0.45 : 0.3);
+                const shiftY = (b.y - 312.5) * 0.25;
+                const targetX = Math.max(80, Math.min(PITCH_W - 80, p.homeX + shiftX));
+                const targetY = Math.max(60, Math.min(PITCH_H - 60, p.homeY + shiftY));
+
+                const dx = targetX - p.x;
+                const dy = targetY - p.y;
+                if (Math.hypot(dx, dy) > 12) {
+                    const ang = Math.atan2(dy, dx);
+                    p.vx = Math.cos(ang) * p.speed * 0.7;
+                    p.vy = Math.sin(ang) * p.speed * 0.7;
+                } else {
+                    p.vx *= 0.8;
+                    p.vy *= 0.8;
+                }
+            }
+        }
+
+        function scoreGoal(homeScored) {
+            playSound('goal');
+            spawnParticles(matchState.ball.x, matchState.ball.y, '#facc15', 30);
+
+            if (homeScored) {
+                matchState.homeScore++;
+                document.getElementById('hud-home-score').innerText = matchState.homeScore;
+            } else {
+                matchState.awayScore++;
+                document.getElementById('hud-away-score').innerText = matchState.awayScore;
+            }
+
+            const scorerTeam = homeScored ? matchState.homeTeam : matchState.awayTeam;
+            const lastTouched = matchState.players
+                .filter(p => p.isHome === homeScored)
+                .sort((a, b) => Math.hypot(a.x - matchState.ball.x, a.y - matchState.ball.y) - Math.hypot(b.x - matchState.ball.x, b.y - matchState.ball.y))[0];
+            const scorerText = lastTouched ? `⚽ ${lastTouched.name} (#${lastTouched.num})` : '';
+            showMatchOverlay(
+                `${Math.floor(matchState.timer)}' • ${scorerTeam.flag} ${scorerTeam.name}`,
+                'GOOOAAAL!',
+                `${scorerText} • ${matchState.homeTeam.id} ${matchState.homeScore} - ${matchState.awayScore} ${matchState.awayTeam.id}`
+            );
+
+            setTimeout(() => {
+                if (matchState.active) {
+                    document.getElementById('match-overlay').classList.add('hidden');
+                    matchState.paused = false;
+                    resetKickoff(!homeScored);
+                    playSound('whistle');
+                }
+            }, 1800);
+        }
+
+        // Render Stadium, Pitch Markings, Players, and Ball
+        function renderPitch() {
+            // 1. Mowed Grass Stripes
+            const stripeCount = 12;
+            const stripeW = PITCH_W / stripeCount;
+            for (let i = 0; i < stripeCount; i++) {
+                ctx.fillStyle = i % 2 === 0 ? '#15803d' : '#166534';
+                ctx.fillRect(i * stripeW, 0, stripeW, PITCH_H);
+            }
+
+            // 2. Pitch White Lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+            ctx.lineWidth = 3;
+
+            // Outer boundary
+            ctx.strokeRect(20, 20, PITCH_W - 40, PITCH_H - 40);
+
+            // Halfway line & Center Circle
+            ctx.beginPath();
+            ctx.moveTo(PITCH_W / 2, 20);
+            ctx.lineTo(PITCH_W / 2, PITCH_H - 20);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(PITCH_W / 2, PITCH_H / 2, 75, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(PITCH_W / 2, PITCH_H / 2, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Penalty Boxes
+            ctx.strokeRect(20, 155, 130, 315);
+            ctx.strokeRect(PITCH_W - 150, 155, 130, 315);
+
+            // 3. Goals & Netting
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 4;
+            // Left Goal
+            ctx.fillRect(2, GOAL_TOP, 18, GOAL_BOTTOM - GOAL_TOP);
+            ctx.strokeRect(2, GOAL_TOP, 18, GOAL_BOTTOM - GOAL_TOP);
+            // Right Goal
+            ctx.fillRect(PITCH_W - 20, GOAL_TOP, 18, GOAL_BOTTOM - GOAL_TOP);
+            ctx.strokeRect(PITCH_W - 20, GOAL_TOP, 18, GOAL_BOTTOM - GOAL_TOP);
+
+            // 4. Particles
+            matchState.particles.forEach(pt => {
+                ctx.fillStyle = pt.color;
+                ctx.globalAlpha = Math.max(0, pt.life / 35);
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            // 5. Players
+            matchState.players.forEach(p => {
+                const speed = Math.hypot(p.vx, p.vy);
+                const stride = speed > 0.25 ? Math.sin(performance.now() * 0.015 + p.num) * 5.5 : 0;
+                const dir = p.isHome ? 1 : -1;
+                const facing = speed > 0.3 ? Math.atan2(p.vy, p.vx) : (dir === 1 ? 0 : Math.PI);
+
+                // Controlled Player Gold Ring
+                if (p === matchState.controlledPlayer) {
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.ellipse(p.x, p.y + 12, p.radius + 7, 9, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Player Ground Shadow
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+                ctx.beginPath();
+                ctx.ellipse(p.x, p.y + 14, p.radius * 0.95, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const kitPrimary = p.role === 'GK' ? '#10b981' : p.primary;
+                const kitSecondary = p.role === 'GK' ? '#064e3b' : p.secondary;
+                const skinTone = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'][p.num % 5];
+                const hairColor = p.num % 4 === 0 ? '#92400e' : p.num % 7 === 0 ? '#eab308' : '#1e293b';
+
+                // Animated Running Legs & Cleats
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                // Left Leg
+                ctx.strokeStyle = skinTone;
+                ctx.beginPath();
+                ctx.moveTo(p.x - 4, p.y + 4);
+                ctx.lineTo(p.x - 5 + stride * 0.4, p.y + 12 - Math.abs(stride) * 0.3);
+                ctx.stroke();
+                // Left Cleat
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.ellipse(p.x - 5 + stride * 0.4 + Math.cos(facing) * 2, p.y + 13 - Math.abs(stride) * 0.3, 3.5, 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Right Leg
+                ctx.strokeStyle = skinTone;
+                ctx.beginPath();
+                ctx.moveTo(p.x + 4, p.y + 4);
+                ctx.lineTo(p.x + 5 - stride * 0.4, p.y + 12 - Math.abs(-stride) * 0.3);
+                ctx.stroke();
+                // Right Cleat
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.ellipse(p.x + 5 - stride * 0.4 + Math.cos(facing) * 2, p.y + 13 - Math.abs(-stride) * 0.3, 3.5, 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Shorts
+                ctx.fillStyle = kitSecondary;
+                ctx.beginPath();
+                ctx.roundRect(p.x - 8, p.y + 1, 16, 7, 2);
+                ctx.fill();
+
+                // Arms / Sleeves
+                ctx.strokeStyle = skinTone;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(p.x - 10, p.y - 7);
+                ctx.lineTo(p.x - 12 - stride * 0.35, p.y + 2);
+                ctx.moveTo(p.x + 10, p.y - 7);
+                ctx.lineTo(p.x + 12 + stride * 0.35, p.y + 2);
+                ctx.stroke();
+
+                // Jersey Torso
+                ctx.fillStyle = kitPrimary;
+                ctx.strokeStyle = kitSecondary;
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(p.x - 10, p.y - 10, 20, 14, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // Jersey Number on Back/Chest
+                ctx.fillStyle = (kitPrimary === '#ffffff' || kitPrimary === '#f8fafc' || kitPrimary === '#facc15' || kitPrimary === '#eab308' || kitPrimary === '#38bdf8') ? '#0f172a' : '#ffffff';
+                ctx.font = 'bold 9px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.num, p.x, p.y - 3);
+
+                // Head
+                ctx.fillStyle = skinTone;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y - 15, 6.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Hair
+                ctx.fillStyle = hairColor;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y - 16.5, 6.2, Math.PI * 1.05, Math.PI * 1.95);
+                ctx.fill();
+
+                // Real Player Nameplate above head
+                const isHighlighted = (p === matchState.controlledPlayer) || (matchState.ball.owner === p);
+                ctx.font = isHighlighted ? 'bold 11px Inter, sans-serif' : '600 10px Inter, sans-serif';
+                const labelWidth = ctx.measureText(p.name).width + 8;
+                ctx.fillStyle = isHighlighted ? 'rgba(250, 204, 21, 0.92)' : 'rgba(2, 6, 23, 0.72)';
+                ctx.beginPath();
+                ctx.roundRect(p.x - labelWidth / 2, p.y - 36, labelWidth, 13, 4);
+                ctx.fill();
+
+                ctx.fillStyle = isHighlighted ? '#020617' : '#f8fafc';
+                ctx.fillText(p.name, p.x, p.y - 29.5);
+
+                // Shot Power Gauge beneath controlled player when charging
+                if (p === matchState.controlledPlayer && matchState.shotCharge.active) {
+                    const barW = 42;
+                    const barH = 6;
+                    const bx = p.x - barW / 2;
+                    const by = p.y + 19;
+                    const pct = matchState.shotCharge.power;
+
+                    ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+                    ctx.beginPath();
+                    ctx.roundRect(bx - 1, by - 1, barW + 2, barH + 2, 3);
+                    ctx.fill();
+
+                    // Gradient color from green -> yellow -> red based on power
+                    ctx.fillStyle = pct < 0.45 ? '#22c55e' : pct < 0.8 ? '#facc15' : '#ef4444';
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, barW * pct, barH, 2);
+                    ctx.fill();
+                }
+            });
+
+            // 6. Ball Trail & Soccer Ball
+            const b = matchState.ball;
+            b.trail.forEach((tr, idx) => {
+                ctx.fillStyle = `rgba(250, 204, 21, ${(idx + 1) / (b.trail.length * 2)})`;
+                ctx.beginPath();
+                ctx.arc(tr.x, tr.y, b.radius * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Ball Shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+            ctx.beginPath();
+            ctx.arc(b.x + 2, b.y + 4, b.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ball Body
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        /**
+         * ============================================================================
+         * 5. INTERACTIVE PENALTY SHOOTOUT (KNOCKOUT TIE-BREAKER)
+         * ============================================================================
+         */
+        function startPenaltyShootout() {
+            matchState.penalties = {
+                active: true,
+                homeShots: [],
+                awayShots: [],
+                locked: false
+            };
+
+            const userTeam = matchState.userIsHome ? matchState.homeTeam : matchState.awayTeam;
+            const oppTeam = matchState.userIsHome ? matchState.awayTeam : matchState.homeTeam;
+
+            document.getElementById('pen-home-name').innerText = `${userTeam.flag} ${userTeam.id} (YOU)`;
+            document.getElementById('pen-away-name').innerText = `${oppTeam.flag} ${oppTeam.id} (CPU)`;
+            document.getElementById('pen-status').innerText = 'Choose a corner to shoot!';
+            updatePenaltyUI();
+            document.getElementById('penalty-overlay').classList.remove('hidden');
+        }
+
+        function takePenalty(direction) {
+            if (matchState.penalties.locked) return;
+            matchState.penalties.locked = true;
+
+            const userTeam = matchState.userIsHome ? matchState.homeTeam : matchState.awayTeam;
+            const oppTeam = matchState.userIsHome ? matchState.awayTeam : matchState.homeTeam;
+
+            // User shot outcome (higher ATT boosts scoring chance)
+            const dirs = ['LEFT', 'CENTER', 'RIGHT'];
+            const cpuDive = dirs[Math.floor(Math.random() * 3)];
+            const saveChance = cpuDive === direction ? (0.45 + (oppTeam.def - 75) * 0.01) : 0.12;
+            const userScored = Math.random() > saveChance;
+
+            matchState.penalties.homeShots.push(userScored);
+            playSound(userScored ? 'goal' : 'post');
+            document.getElementById('pen-status').innerText = userScored ? `⚽ GOAL! Keeper dove ${cpuDive}!` : `❌ SAVED! Keeper guessed ${direction}!`;
+            updatePenaltyUI();
+
+            // CPU shot after brief pause
+            setTimeout(() => {
+                const cpuShotDir = dirs[Math.floor(Math.random() * 3)];
+                const cpuScoreProb = 0.65 + (oppTeam.att - userTeam.def) * 0.008;
+                const cpuScored = Math.random() < cpuScoreProb;
+
+                matchState.penalties.awayShots.push(cpuScored);
+                playSound(cpuScored ? 'kick' : 'post');
+                document.getElementById('pen-status').innerText = cpuScored ? `${oppTeam.name} scored (${cpuShotDir})! Your turn.` : `🧤 SAVED! ${oppTeam.name} missed! Your turn.`;
+                updatePenaltyUI();
+
+                // Check Shootout Winner (Best of 5, then Sudden Death)
+                const hGoals = matchState.penalties.homeShots.filter(Boolean).length;
+                const aGoals = matchState.penalties.awayShots.filter(Boolean).length;
+                const roundsPlayed = matchState.penalties.homeShots.length;
+
+                let finished = false;
+                if (roundsPlayed <= 5) {
+                    const rem = 5 - roundsPlayed;
+                    if (hGoals > aGoals + rem || aGoals > hGoals + rem) finished = true;
+                } else if (hGoals !== aGoals) {
+                    finished = true;
+                }
+
+                if (finished) {
+                    const userWon = hGoals > aGoals;
+                    const winnerId = userWon ? userTeam.id : oppTeam.id;
+                    document.getElementById('pen-status').innerText = userWon ? `🏆 ${userTeam.name} WINS ON PENALTIES!` : `💔 ${oppTeam.name} wins on penalties.`;
+
+                    setTimeout(() => {
+                        document.getElementById('penalty-overlay').classList.add('hidden');
+                        matchState.active = false;
+                        completeUserMatchAndAdvance(matchState.homeScore, matchState.awayScore, winnerId);
+                    }, 1600);
+                } else {
+                    matchState.penalties.locked = false;
+                }
+            }, 1100);
+        }
+
+        function updatePenaltyUI() {
+            const renderDots = (shots) => {
+                let str = '';
+                const total = Math.max(5, shots.length);
+                for (let i = 0; i < total; i++) {
+                    if (i >= shots.length) str += '⚪';
+                    else str += shots[i] ? '🟢' : '🔴';
+                }
+                return str;
+            };
+            const hGoals = matchState.penalties.homeShots.filter(Boolean).length;
+            const aGoals = matchState.penalties.awayShots.filter(Boolean).length;
+            document.getElementById('pen-home-dots').innerText = renderDots(matchState.penalties.homeShots);
+            document.getElementById('pen-away-dots').innerText = renderDots(matchState.penalties.awayShots);
+            document.getElementById('pen-score').innerText = `${hGoals} - ${aGoals}`;
+        }
+
+        /**
+         * ============================================================================
+         * 6. MODAL HELPERS & INITIALIZATION
+         * ============================================================================
+         */
+        function showModal(title, body, onConfirm) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerText = body;
+            document.getElementById('modal-confirm').onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function resetTournamentPrompt() {
+            showModal('Start New World Cup?', 'Your current tournament progress will be reset.', () => {
+                resetTournament();
+            });
+        }
+
+        function resetTournament() {
+            matchState.active = false;
+            state.userTeamId = null;
+            document.getElementById('user-team-badge').innerText = 'Select Nation';
+            switchView('SELECT');
+        }
+
+        function forfeitMatchPrompt() {
+            showModal('Simulate Rest of Match?', 'Simulate the final whistle result based on team ratings?', () => {
+                matchState.active = false;
+                simulateUserMatch();
+            });
+        }
+
+        window.onload = function () {
+            renderTeamGrid();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
